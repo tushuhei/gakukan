@@ -7,6 +7,21 @@ Everything runs client-side (browser or Node.js) with zero runtime dependencies.
 
 **Live Demo:** https://tushuhei.github.io/gakukan/
 
+**npm:** https://www.npmjs.com/package/gakukan
+
+## Installation
+
+```sh
+npm install gakukan
+```
+
+Or run the CLI without installing:
+
+```sh
+npx gakukan -g 2 "今日は学校の図書館で本を読みました。"
+# -> 今日は学校の図書かんで本を読みました。
+```
+
 ## Project Structure
 
 ```text
@@ -48,19 +63,18 @@ Because Japan's national curriculum does not define per-grade kanji lists for ju
 ## CLI
 
 ```sh
-# Build the library & CLI (or install via npm / npm link / npx gakukan)
-npm run build:lib
-
 # Pass text as positional arguments
-./dist/cli.js -g 2 "今日は学校の図書館で本を読みました。"
+npx gakukan -g 2 "今日は学校の図書館で本を読みました。"
 # -> 今日は学校の図書かんで本を読みました。
 
 # Pipe via stdin with ANSI highlighting and stats
-echo "彼は凄い勢いで駆け抜けた。" | ./dist/cli.js -g 6 --highlight --stats
+echo "彼は凄い勢いで駆け抜けた。" | npx gakukan -g 6 --highlight --stats
 
 # Read from a file and output full JSON result
-./dist/cli.js -g 7 -f article.txt --json
+npx gakukan -g 7 -f article.txt --json
 ```
+
+If you installed the package (`npm install gakukan`) or built from source (`npm run build:lib`), the same commands work with `gakukan` / `./dist/cli.js` in place of `npx gakukan`.
 
 Options:
 - `-g, --grade <1-8>` (required): target grade/level (`1`–`6`: Elementary, `7`: Junior high, `8`: High school)
