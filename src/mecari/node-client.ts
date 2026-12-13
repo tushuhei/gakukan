@@ -10,15 +10,15 @@ import type { LoadMecariWasmFn } from './types.js';
 
 export interface NodeMecariClientOptions extends MecariBaseOptions {
   /**
-   * ダウンロードした WASM / モデルファイルを保存するキャッシュディレクトリ。
-   * 未指定時は GAKUKAN_CACHE_DIR 環境変数、または OS 標準キャッシュディレクトリを使用。
+   * Cache directory for downloaded WASM and model files.
+   * Defaults to GAKUKAN_CACHE_DIR or the OS standard cache directory.
    */
   cacheDir?: string;
 }
 
 /**
- * OS ごとの標準キャッシュディレクトリを返す。
- * 環境変数 GAKUKAN_CACHE_DIR が設定されている場合はそれを優先する。
+ * Returns the default OS cache directory.
+ * Honors the GAKUKAN_CACHE_DIR environment variable when set.
  */
 export function getDefaultCacheDir(
   env: NodeJS.ProcessEnv = process.env,
@@ -49,9 +49,9 @@ async function fileExists(filePath: string): Promise<boolean> {
 }
 
 /**
- * Node.js 環境向けの google/mecari WASM クライアント。
- * 初回起動時に WASM とモデルをローカルキャッシュディレクトリへ保存し、
- * 2回目以降はネットワーク通信なしで再利用する。
+ * Node.js client for the google/mecari WASM runtime.
+ * Downloads and caches the WASM binary and models locally on first run,
+ * then reuses them offline on subsequent runs.
  */
 export class NodeMecariClient extends MecariClientBase {
   readonly cacheDir: string;
@@ -66,29 +66,29 @@ export class NodeMecariClient extends MecariClientBase {
       ? this.assetsBaseUrl
       : `${this.assetsBaseUrl}/`;
 
-    // .cjs として保存することで、親パッケージの "type": "module" の影響を受けず require() できる
+    // Save as .cjs so require() works regardless of any parent "type": "module"
     const wrapperPath = await this.#ensureCachedAsset(
       new URL('mecari_wasm_wrapper.js', base).href,
       path.join(this.cacheDir, 'mecari_wasm_wrapper.cjs'),
-      'WASMラッパー',
+      'WASM wrapper',
     );
     await this.#ensureCachedAsset(
       new URL('mecari_wasm_wrapper.wasm', base).href,
       path.join(this.cacheDir, 'mecari_wasm_wrapper.wasm'),
-      'WASMバイナリ (約3.9MB)',
+      'WASM binary (~3.9MB)',
     );
     const alignerPath = await this.#ensureCachedAsset(
       new URL('models/mecari_pron_aligner.bin', base).href,
       path.join(this.cacheDir, 'models', 'mecari_pron_aligner.bin'),
-      'アライナー',
+      'aligner',
     );
     const modelPath = await this.#ensureCachedAsset(
       new URL('models/mecari_readings.bin.xz', base).href,
       path.join(this.cacheDir, 'models', 'mecari_readings.bin.xz'),
-      '読みモデル (約15MB)',
+      'reading model (~15MB)',
     );
 
-    this.onProgress('WASMを読み込み中', null);
+    this.onProgress('Loading WASM', null);
     const require = createRequire(import.meta.url);
     const loadWasm = require(path.resolve(wrapperPath)) as LoadMecariWasmFn;
     const wasm = await loadWasm({
@@ -96,11 +96,11 @@ export class NodeMecariClient extends MecariClientBase {
     });
     this.setWasmModule(wasm);
 
-    this.onProgress('アライナーを読み込み中', null);
+    this.onProgress('Loading aligner', null);
     const alignerBytes = new Uint8Array(await readFile(alignerPath));
     this.loadAlignerBytes(alignerBytes);
 
-    this.onProgress('読みモデルを展開中', null);
+    this.onProgress('Decompressing reading model', null);
     const modelBytes = new Uint8Array(await readFile(modelPath));
     const CHUNK_SIZE = 256 * 1024;
     await this.loadReadingModelChunks(async (onChunk) => {
@@ -109,7 +109,7 @@ export class NodeMecariClient extends MecariClientBase {
       }
     });
 
-    this.onProgress('準備完了', 1);
+    this.onProgress('Ready', 1);
   }
 
   async #ensureCachedAsset(
@@ -145,7 +145,7 @@ export class NodeMecariClient extends MecariClientBase {
             if (done) break;
             received += value.byteLength;
             onProgress(
-              `${label}をダウンロード中`,
+              `Downloading ${label}`,
               total ? Math.min(1, received / total) : null,
             );
             yield value;

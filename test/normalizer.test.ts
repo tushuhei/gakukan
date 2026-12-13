@@ -76,7 +76,7 @@ describe('KanjiNormalizer', () => {
 
     const normalizer = new KanjiNormalizer({ engine });
 
-    // 今=2年, 日=1年 -> 1年では語全体をかな化
+    // 今 = grade 2, 日 = grade 1 -> convert whole word to kana at grade 1
     const g1 = await normalizer.normalize('今日は', 1);
     expect(g1.text).toBe('きょうは');
     expect(g1.segments).toEqual([
@@ -86,7 +86,7 @@ describe('KanjiNormalizer', () => {
     expect(g1.stats).toEqual({ totalKanji: 2, convertedKanji: 1 });
     expect(alignCalls).toEqual([]);
 
-    // 2年では両方習得済みなのでそのまま
+    // At grade 2 both kanji are learned, so leave unchanged
     const g2 = await normalizer.normalize('今日は', 2);
     expect(g2.text).toBe('今日は');
     expect(g2.stats).toEqual({ totalKanji: 2, convertedKanji: 0 });
@@ -98,7 +98,7 @@ describe('KanjiNormalizer', () => {
     ]);
 
     const normalizer = new KanjiNormalizer({ engine });
-    // 観=4年, 察=4年
+    // 観 = grade 4, 察 = grade 4
     const result = await normalizer.normalize('観察', 2);
     expect(result.text).toBe('かんさつ');
     expect(result.segments).toEqual([
@@ -120,7 +120,7 @@ describe('KanjiNormalizer', () => {
     ]);
 
     const normalizer = new KanjiNormalizer({ engine });
-    // 学=1年, 校=1年, 館=3年
+    // 学 = grade 1, 校 = grade 1, 館 = grade 3
     const result = await normalizer.normalize('学校館', 2);
     expect(result.text).toBe('学こうかん');
     expect(result.segments).toEqual([
@@ -140,11 +140,11 @@ describe('KanjiNormalizer', () => {
 
     const normalizer = new KanjiNormalizer({ engine });
 
-    // 小6: すべて変換
+    // Grade 6: all converted
     expect((await normalizer.normalize('彼𠮟凛眩', 6)).text).toBe('かれしかりんまぶ');
-    // 中学生 (常用漢字): 彼・𠮟は残る、凛・眩は変換
+    // Junior high (Joyo): retain 彼 and 𠮟, convert 凛 and 眩
     expect((await normalizer.normalize('彼𠮟凛眩', 7)).text).toBe('彼𠮟りんまぶ');
-    // 高校生 (常用+人名用): 彼・𠮟・凛は残る、眩 (表外) は変換
+    // High school (Joyo + Jinmeiyo): retain 彼, 𠮟, and 凛; convert Hyogai 眩
     expect((await normalizer.normalize('彼𠮟凛眩', 8)).text).toBe('彼𠮟凛まぶ');
   });
 

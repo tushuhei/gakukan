@@ -1,5 +1,5 @@
-// 熟字訓など、漢字1文字ごとに読みを割ると不自然になる語。
-// トークン内に学年外の漢字があれば語全体をかなにする。
+// Jukujikun words where splitting readings per kanji produces unnatural output.
+// If any kanji in the token exceeds the target level, the entire word is converted to kana.
 export const JUKUJIKUN: ReadonlySet<string> = new Set([
   '今日', '明日', '昨日', '一昨日', '明後日', '大人', '一人', '二人', '二十日', '二十歳',
   '今朝', '今年', '去年', '来年', '毎朝', '梅雨', '時雨', '七夕', '土産', '田舎', '果物',
