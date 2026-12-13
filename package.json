@@ -4,7 +4,7 @@
   "description": "Normalize Japanese text to only use kanji taught up to a specified school grade/level",
   "type": "module",
   "license": "Apache-2.0",
-  "author": "Shuhei Iitsuka (tushuhei)",
+  "author": "Shuhei Iitsuka",
   "homepage": "https://tushuhei.github.io/gakukan/",
   "repository": {
     "type": "git",
