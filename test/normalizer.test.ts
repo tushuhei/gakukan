@@ -41,42 +41,57 @@ function createMockEngine(
 }
 
 describe('KanjiNormalizer', () => {
-  it('converts only out-of-grade kanji via per-kanji alignment spans', async () => {
+  it('converts only out-of-grade tokens/spans while preserving in-grade compounds and okurigana', async () => {
     const { engine } = createMockEngine([
       {
-        surface: '図書館',
-        pronunciation: 'としょかん',
-        spans: [
-          { text: '図', pronunciation: 'と', isTrivial: false },
-          { text: '書', pronunciation: 'しょ', isTrivial: false },
-          { text: '館', pronunciation: 'かん', isTrivial: false },
-        ],
+        surface: '図書',
+        pronunciation: 'としょ',
+        spans: [{ text: '図書', pronunciation: 'としょ', isTrivial: false }],
+      },
+      {
+        surface: '館',
+        pronunciation: 'かん',
+        spans: [{ text: '館', pronunciation: 'かん', isTrivial: false }],
       },
       { surface: 'で', pronunciation: 'で' },
+      {
+        surface: '駆け',
+        pronunciation: 'かけ',
+        spans: [
+          { text: '駆', pronunciation: 'か', isTrivial: false },
+          { text: 'け', pronunciation: 'け', isTrivial: true },
+        ],
+      },
       { surface: '本', pronunciation: 'ほん' },
     ]);
 
     const normalizer = new KanjiNormalizer({ engine });
-    const result = await normalizer.normalize('図書館で本', 2);
+    const result = await normalizer.normalize('図書館で駆け本', 2);
 
-    expect(result.text).toBe('図書かんで本');
+    expect(result.text).toBe('図書かんでかけ本');
     expect(result.segments).toEqual([
       { text: '図書', converted: false },
       { text: 'かん', converted: true, original: '館' },
-      { text: 'で本', converted: false },
+      { text: 'で', converted: false },
+      { text: 'か', converted: true, original: '駆' },
+      { text: 'け本', converted: false },
     ]);
-    expect(result.stats).toEqual({ totalKanji: 4, convertedKanji: 1 });
+    expect(result.stats).toEqual({ totalKanji: 5, convertedKanji: 2 });
   });
 
-  it('converts jukujikun as a whole without invoking aligner when any kanji exceeds level', async () => {
+  it('converts an entire grouped kanji span (including jukujikun) when any kanji exceeds level', async () => {
     const { engine, alignCalls } = createMockEngine([
-      { surface: '今日', pronunciation: 'きょう' },
+      {
+        surface: '今日',
+        pronunciation: 'きょう',
+        spans: [{ text: '今日', pronunciation: 'きょう', isTrivial: false }],
+      },
       { surface: 'は', pronunciation: 'は' },
     ]);
 
     const normalizer = new KanjiNormalizer({ engine });
 
-    // 今 = grade 2, 日 = grade 1 -> convert whole word to kana at grade 1
+    // 今 = grade 2, 日 = grade 1 -> convert whole grouped span to kana at grade 1
     const g1 = await normalizer.normalize('今日は', 1);
     expect(g1.text).toBe('きょうは');
     expect(g1.segments).toEqual([
@@ -84,12 +99,13 @@ describe('KanjiNormalizer', () => {
       { text: 'は', converted: false },
     ]);
     expect(g1.stats).toEqual({ totalKanji: 2, convertedKanji: 1 });
-    expect(alignCalls).toEqual([]);
+    expect(alignCalls).toEqual(['今日']);
 
-    // At grade 2 both kanji are learned, so leave unchanged
+    // At grade 2 both kanji are learned, so leave unchanged without calling aligner
     const g2 = await normalizer.normalize('今日は', 2);
     expect(g2.text).toBe('今日は');
     expect(g2.stats).toEqual({ totalKanji: 2, convertedKanji: 0 });
+    expect(alignCalls).toEqual(['今日']);
   });
 
   it('falls back to converting whole token when align() returns null', async () => {
