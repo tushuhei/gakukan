@@ -5,6 +5,8 @@ English | [日本語](./README.ja.md)
 A TypeScript library, CLI, and web demo that normalizes Japanese text so it only uses kanji taught up to a specified school grade or level, converting all other kanji into hiragana.
 Everything runs client-side (browser or Node.js) with zero runtime dependencies.
 
+**Live Demo:** https://tushuhei.github.io/gakukan/
+
 ## Project Structure
 
 ```text
