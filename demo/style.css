@@ -384,58 +384,37 @@ textarea:focus {
   color: var(--accent-strong);
 }
 
-/* Primary CTA */
-.action-row {
+/* Output section */
+.output-section {
   margin-top: 1.5rem;
 }
 
-.primary-button {
-  display: inline-flex;
-  align-items: center;
+.output-loading {
+  display: flex;
+  flex-direction: column;
   justify-content: center;
-  width: 100%;
-  min-block-size: 3.25rem;
-  padding: 0.75rem 1.5rem;
-  font-family: inherit;
-  font-size: var(--text-lg);
-  font-weight: 700;
-  color: var(--accent-text);
-  background-color: var(--accent);
-  border: 1.5px solid transparent;
-  border-radius: var(--radius-md);
-  box-shadow: 0 2px 6px var(--shadow-control);
-  cursor: pointer;
-  transition:
-    background-color 160ms var(--ease-out),
-    box-shadow 160ms var(--ease-out),
-    transform 140ms var(--ease-out);
+  gap: 0.625rem;
+  min-block-size: 5rem;
 }
 
-.primary-button:hover:not(:disabled) {
-  background-color: var(--accent-hover);
-  box-shadow: 0 4px 12px var(--shadow-control);
+.output-loading[hidden],
+.output-content[hidden],
+.retry-button[hidden],
+.status-text[hidden] {
+  display: none;
 }
 
-.primary-button:active:not(:disabled) {
-  transform: translateY(1px);
-  box-shadow: 0 1px 3px var(--shadow-control);
-}
-
-.primary-button:disabled {
-  opacity: 0.6;
-  cursor: wait;
-}
-
-.progress-area {
-  margin-top: 0.625rem;
-  min-block-size: 1.5rem;
+.loading-label {
+  margin: 0;
+  font-size: var(--text-base);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
 }
 
 #progress {
   display: block;
   width: 100%;
   height: 0.5rem;
-  margin-bottom: 0.375rem;
   accent-color: var(--accent);
 }
 
@@ -443,8 +422,31 @@ textarea:focus {
   display: none;
 }
 
+.retry-button {
+  align-self: flex-start;
+  min-block-size: 2.25rem;
+  padding: 0.375rem 0.875rem;
+  font-family: inherit;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--accent-text);
+  background-color: var(--accent);
+  border: 1.5px solid transparent;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: background-color 160ms var(--ease-out), transform 140ms var(--ease-out);
+}
+
+.retry-button:hover {
+  background-color: var(--accent-hover);
+}
+
+.retry-button:active {
+  transform: translateY(1px);
+}
+
 .status-text {
-  margin: 0;
+  margin: 0.625rem 0 0;
   font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
   color: var(--text-muted);
@@ -453,11 +455,6 @@ textarea:focus {
 .status-text.is-error {
   color: var(--error);
   font-weight: 700;
-}
-
-/* Output section */
-.output-section {
-  margin-top: 1.25rem;
 }
 
 .output-header {
@@ -578,7 +575,7 @@ textarea:focus {
     color: HighlightText;
   }
 
-  .primary-button {
+  .retry-button {
     border: 2px solid ButtonText;
   }
 
