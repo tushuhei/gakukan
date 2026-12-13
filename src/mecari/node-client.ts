@@ -1,0 +1,164 @@
+import { createWriteStream } from 'node:fs';
+import { access, mkdir, readFile, rename, rm } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import os from 'node:os';
+import path from 'node:path';
+import { pipeline } from 'node:stream/promises';
+import { Readable } from 'node:stream';
+import { MecariClientBase, type MecariBaseOptions } from './base.js';
+import type { LoadMecariWasmFn } from './types.js';
+
+export interface NodeMecariClientOptions extends MecariBaseOptions {
+  /**
+   * ダウンロードした WASM / モデルファイルを保存するキャッシュディレクトリ。
+   * 未指定時は GAKUKAN_CACHE_DIR 環境変数、または OS 標準キャッシュディレクトリを使用。
+   */
+  cacheDir?: string;
+}
+
+/**
+ * OS ごとの標準キャッシュディレクトリを返す。
+ * 環境変数 GAKUKAN_CACHE_DIR が設定されている場合はそれを優先する。
+ */
+export function getDefaultCacheDir(
+  env: NodeJS.ProcessEnv = process.env,
+  platform: NodeJS.Platform = process.platform,
+  homedir: string = os.homedir(),
+): string {
+  if (env['GAKUKAN_CACHE_DIR']) {
+    return env['GAKUKAN_CACHE_DIR'];
+  }
+  if (platform === 'win32') {
+    const base = env['LOCALAPPDATA'] ?? path.join(homedir, 'AppData', 'Local');
+    return path.join(base, 'gakukan', 'cache');
+  }
+  if (platform === 'darwin') {
+    return path.join(homedir, 'Library', 'Caches', 'gakukan');
+  }
+  const xdg = env['XDG_CACHE_HOME'] ?? path.join(homedir, '.cache');
+  return path.join(xdg, 'gakukan');
+}
+
+async function fileExists(filePath: string): Promise<boolean> {
+  try {
+    await access(filePath);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Node.js 環境向けの google/mecari WASM クライアント。
+ * 初回起動時に WASM とモデルをローカルキャッシュディレクトリへ保存し、
+ * 2回目以降はネットワーク通信なしで再利用する。
+ */
+export class NodeMecariClient extends MecariClientBase {
+  readonly cacheDir: string;
+
+  constructor(opts: NodeMecariClientOptions = {}) {
+    super(opts);
+    this.cacheDir = opts.cacheDir ?? getDefaultCacheDir();
+  }
+
+  protected override async initialize(): Promise<void> {
+    const base = this.assetsBaseUrl.endsWith('/')
+      ? this.assetsBaseUrl
+      : `${this.assetsBaseUrl}/`;
+
+    // .cjs として保存することで、親パッケージの "type": "module" の影響を受けず require() できる
+    const wrapperPath = await this.#ensureCachedAsset(
+      new URL('mecari_wasm_wrapper.js', base).href,
+      path.join(this.cacheDir, 'mecari_wasm_wrapper.cjs'),
+      'WASMラッパー',
+    );
+    await this.#ensureCachedAsset(
+      new URL('mecari_wasm_wrapper.wasm', base).href,
+      path.join(this.cacheDir, 'mecari_wasm_wrapper.wasm'),
+      'WASMバイナリ (約3.9MB)',
+    );
+    const alignerPath = await this.#ensureCachedAsset(
+      new URL('models/mecari_pron_aligner.bin', base).href,
+      path.join(this.cacheDir, 'models', 'mecari_pron_aligner.bin'),
+      'アライナー',
+    );
+    const modelPath = await this.#ensureCachedAsset(
+      new URL('models/mecari_readings.bin.xz', base).href,
+      path.join(this.cacheDir, 'models', 'mecari_readings.bin.xz'),
+      '読みモデル (約15MB)',
+    );
+
+    this.onProgress('WASMを読み込み中', null);
+    const require = createRequire(import.meta.url);
+    const loadWasm = require(path.resolve(wrapperPath)) as LoadMecariWasmFn;
+    const wasm = await loadWasm({
+      locateFile: (filePath) => path.resolve(this.cacheDir, filePath),
+    });
+    this.setWasmModule(wasm);
+
+    this.onProgress('アライナーを読み込み中', null);
+    const alignerBytes = new Uint8Array(await readFile(alignerPath));
+    this.loadAlignerBytes(alignerBytes);
+
+    this.onProgress('読みモデルを展開中', null);
+    const modelBytes = new Uint8Array(await readFile(modelPath));
+    const CHUNK_SIZE = 256 * 1024;
+    await this.loadReadingModelChunks(async (onChunk) => {
+      for (let offset = 0; offset < modelBytes.byteLength; offset += CHUNK_SIZE) {
+        onChunk(modelBytes.subarray(offset, offset + CHUNK_SIZE));
+      }
+    });
+
+    this.onProgress('準備完了', 1);
+  }
+
+  async #ensureCachedAsset(
+    url: string,
+    destPath: string,
+    label: string,
+  ): Promise<string> {
+    if (await fileExists(destPath)) {
+      return destPath;
+    }
+
+    await mkdir(path.dirname(destPath), { recursive: true });
+    const tmpPath = `${destPath}.${process.pid}.${Date.now()}.tmp`;
+
+    try {
+      const resp = await fetch(url);
+      if (!resp.ok) {
+        throw new Error(`${label}: HTTP ${resp.status}`);
+      }
+      if (!resp.body) {
+        throw new Error(`${label}: response body is empty`);
+      }
+
+      const total = Number(resp.headers.get('Content-Length')) || null;
+      const reader = resp.body.getReader();
+      let received = 0;
+      const onProgress = this.onProgress;
+
+      const readable = Readable.from(
+        (async function* () {
+          for (;;) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            received += value.byteLength;
+            onProgress(
+              `${label}をダウンロード中`,
+              total ? Math.min(1, received / total) : null,
+            );
+            yield value;
+          }
+        })(),
+      );
+
+      await pipeline(readable, createWriteStream(tmpPath));
+      await rename(tmpPath, destPath);
+      return destPath;
+    } catch (err) {
+      await rm(tmpPath, { force: true }).catch(() => {});
+      throw err;
+    }
+  }
+}

@@ -1,21 +1,26 @@
 # gakukan（学漢）
 
-指定した学年・学校段階までに習った漢字だけの文章へ正規化する TypeScript ライブラリ & デモサイト。
-変換はブラウザ内 (クライアントサイド) のみで実行される。
+指定した学年・学校段階までに習った漢字だけの文章へ正規化する TypeScript ライブラリ / CLI / デモサイト。
+ブラウザおよび Node.js のクライアントサイドのみで実行される。
 
 ## 構成
 
 ```text
 ├── src/
-│   ├── index.ts              # パブリック API エントリポイント
+│   ├── index.ts              # ブラウザ・共通 パブリック API エントリポイント
+│   ├── node.ts               # Node.js 向けエントリポイント (gakukan/node)
+│   ├── cli.ts                # CLI エントリポイント (bin: gakukan)
 │   ├── types.ts              # 型定義 (KanjiLevel, NormalizeResult, ReadingEngine 等)
 │   ├── normalizer.ts         # KanjiNormalizer / normalize()
 │   ├── kanji.ts              # 漢字判定・配当学年/レベル参照
+│   ├── cli/                  # CLI 引数パーサー・フォーマッター・実行ランナー
 │   ├── data/
 │   │   ├── kanji-tables.ts   # 学年別配当漢字・常用漢字・人名用漢字・レベル定義
 │   │   └── jukujikun.ts      # 熟字訓例外リスト
 │   └── mecari/
-│       ├── client.ts         # google/mecari WASM ローダー & 解析クライアント
+│       ├── base.ts           # Mecari WASM 共通基底クラス
+│       ├── client.ts         # ブラウザ向け Mecari WASM クライアント
+│       ├── node-client.ts    # Node.js 向け Mecari WASM クライアント (ローカルキャッシュ付き)
 │       └── types.ts          # Mecari WASM バインディング型定義
 ├── demo/                     # デモサイト (Vite + TypeScript, GitHub Pages 公開対象)
 │   ├── index.html
@@ -39,6 +44,35 @@
 残す」と定義している。それ以外の漢字 (表外漢字) はどのレベルでも
 ひらがなになる。
 
+## CLI
+
+```sh
+# ビルド後に直接実行 (または npm link / npx gakukan)
+npm run build:lib
+
+# テキスト引数で指定
+./dist/cli.js -g 2 "今日は学校の図書館で本を読みました。"
+# -> 今日は学校の図書かんで本を読みました。
+
+# 標準入力 (パイプ) + ハイライト + 統計表示
+echo "彼は凄い勢いで駆け抜けた。" | ./dist/cli.js -g 6 --highlight --stats
+
+# ファイル入力 + JSON 出力
+./dist/cli.js -g 7 -f article.txt --json
+```
+
+主なオプション:
+- `-g, --grade <1-8>` (必須): 対象レベル (1–6=小学校, 7=中学生, 8=高校生)
+- `-f, --file <path>`: 入力テキストファイルから読み込む
+- `--json`: `NormalizeResult` 全体を JSON で stdout へ出力
+- `--highlight`: 変換された箇所を ANSI カラーで強調表示
+- `--stats`: 変換統計を stderr に表示
+- `-q, --quiet`: ダウンロード・初期化の進捗表示 (stderr) を抑止
+- `--cache-dir <dir>`: WASM/モデルのキャッシュ先を指定 (環境変数 `GAKUKAN_CACHE_DIR` でも上書き可)
+- `--assets-url <url>`: Mecari アセットの配信元 URL を上書き
+
+初回実行時に Mecari WASM + モデル (約19MB) を OS の標準キャッシュディレクトリ (`~/.cache/gakukan` 等) に自動保存し、2回目以降はオフラインで再利用する。
+
 ## 開発・ビルド
 
 ```sh
@@ -51,7 +85,7 @@ npm run dev
 npm run typecheck
 npm test
 
-# ライブラリ (dist/) とデモ (demo/dist/) をビルド
+# ライブラリ・CLI (dist/) とデモ (demo/dist/) をビルド
 npm run build
 # 個別ビルド: npm run build:lib / npm run build:demo
 # ビルド済みデモのプレビュー: npm run preview
@@ -68,6 +102,8 @@ npm run build
 (wrapper js/wasm と `models/` 配下2ファイルを置く)。
 
 ## ライブラリ API
+
+### ブラウザ
 
 ```ts
 import {
@@ -91,6 +127,18 @@ await normalize('彼は凄い勢いで駆け抜けた。', 7);
 
 kanjiGrade('学'); // 1 (配当学年。配当外は null)
 kanjiLevel('彼'); // 7 (常用漢字), kanjiLevel('凛') -> 8 (人名用), 表外は null
+```
+
+### Node.js (`gakukan/node`)
+
+```ts
+import { createNodeNormalizer, normalize } from 'gakukan/node';
+
+const result = await normalize('今日は学校の図書館で本を読みました。', 2);
+// またはキャッシュ先・進捗コールバックを指定:
+const normalizer = createNodeNormalizer({
+  cacheDir: './.mecari-cache',
+});
 ```
 
 ## 仕組み
