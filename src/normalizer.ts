@@ -26,10 +26,10 @@ export class KanjiNormalizer {
   }
 
   /**
-   * テキストを指定レベルまでに習った漢字だけに正規化する。
-   * @param text 変換対象の日本語テキスト
-   * @param grade 1-6=小学校の学年, 7=中学生 (常用漢字全部),
-   *              8=高校生 (常用漢字+人名用漢字)
+   * Normalizes text so it only retains kanji taught up to the specified level.
+   * @param text Input Japanese text
+   * @param grade 1-6: Elementary school grade, 7: Junior high (all Joyo kanji),
+   *              8: High school (Joyo + Jinmeiyo kanji)
    */
   async normalize(text: string, grade: KanjiLevel): Promise<NormalizeResult> {
     if (!isValidKanjiLevel(grade)) {
@@ -78,10 +78,10 @@ export class KanjiNormalizer {
           return;
         }
 
-        // 漢字1文字ごとの読みアライメント
+        // Per-kanji reading alignment
         const spans = token.align();
         if (!spans) {
-          // フォールバック: 語全体をかなに
+          // Fallback: convert the entire token to kana
           convertedKanji += above.length;
           push(pronunciation, true, surface);
           return;
@@ -91,7 +91,7 @@ export class KanjiNormalizer {
           const spanKanjis = [...span.text].filter(isKanji);
           const spanAbove = spanKanjis.filter((ch) => isKanjiAboveLevel(ch, grade));
           if (spanAbove.length > 0 && span.pronunciation) {
-            // すべてレベル外、またはレベル内とレベル外が混ざるスパン (稀) は全体をかなに
+            // Convert the span to kana if all or any kanji in it exceed the target level
             convertedKanji += spanAbove.length;
             push(span.pronunciation, true, span.text);
           } else {
@@ -112,7 +112,7 @@ export class KanjiNormalizer {
   }
 }
 
-/** 手軽な一括API: const out = await normalize(text, 3) */
+/** Convenience one-shot API: const out = await normalize(text, 3) */
 let sharedNormalizer: KanjiNormalizer | null = null;
 
 export async function normalize(

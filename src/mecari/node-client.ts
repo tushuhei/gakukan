@@ -10,15 +10,15 @@ import type { LoadMecariWasmFn } from './types.js';
 
 export interface NodeMecariClientOptions extends MecariBaseOptions {
   /**
-   * ダウンロードした WASM / モデルファイルを保存するキャッシュディレクトリ。
-   * 未指定時は GAKUKAN_CACHE_DIR 環境変数、または OS 標準キャッシュディレクトリを使用。
+   * Cache directory for downloaded WASM and model files.
+   * Defaults to GAKUKAN_CACHE_DIR or the OS standard cache directory.
    */
   cacheDir?: string;
 }
 
 /**
- * OS ごとの標準キャッシュディレクトリを返す。
- * 環境変数 GAKUKAN_CACHE_DIR が設定されている場合はそれを優先する。
+ * Returns the default OS cache directory.
+ * Honors the GAKUKAN_CACHE_DIR environment variable when set.
  */
 export function getDefaultCacheDir(
   env: NodeJS.ProcessEnv = process.env,
@@ -49,9 +49,9 @@ async function fileExists(filePath: string): Promise<boolean> {
 }
 
 /**
- * Node.js 環境向けの google/mecari WASM クライアント。
- * 初回起動時に WASM とモデルをローカルキャッシュディレクトリへ保存し、
- * 2回目以降はネットワーク通信なしで再利用する。
+ * Node.js client for the google/mecari WASM runtime.
+ * Downloads and caches the WASM binary and models locally on first run,
+ * then reuses them offline on subsequent runs.
  */
 export class NodeMecariClient extends MecariClientBase {
   readonly cacheDir: string;

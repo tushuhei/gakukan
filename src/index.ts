@@ -1,5 +1,5 @@
-// gakukan（学漢）— 学年・学校段階別 漢字ノーマライゼーション
-// 読み推定: google/mecari (Apache-2.0) WASM + mecari_readings モデル + pron aligner
+// gakukan — Grade/level-based Japanese kanji normalization
+// Reading prediction: google/mecari (Apache-2.0) WASM + mecari_readings model + pron aligner
 
 export {
   GRADE_KANJI,

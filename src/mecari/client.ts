@@ -9,7 +9,7 @@ export { DEFAULT_ASSETS_BASE_URL };
 export type MecariClientOptions = MecariBaseOptions;
 
 /**
- * ブラウザ環境向けの google/mecari WASM クライアント。
+ * Browser client for the google/mecari WASM runtime.
  */
 export class MecariClient extends MecariClientBase {
   protected override async initialize(): Promise<void> {

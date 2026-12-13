@@ -22,8 +22,8 @@ export interface MecariBaseOptions {
 }
 
 /**
- * ブラウザ版・Node.js 版の Mecari クライアントで共通する
- * WASM ライフサイクル、解析、アライメント、Embind メモリ管理を提供する基底クラス。
+ * Shared base class for browser and Node.js Mecari clients, handling
+ * WASM lifecycle, analysis, alignment, and Embind memory cleanup.
  */
 export abstract class MecariClientBase implements ReadingEngine {
   protected readonly assetsBaseUrl: string;
@@ -258,7 +258,7 @@ export abstract class MecariClientBase implements ReadingEngine {
       } finally {
         vec.delete();
       }
-      // スパンの連結が表層と一致しない場合は使わない
+      // Discard spans if their concatenation does not match the token surface
       return spans.map((s) => s.text).join('') === tok.surface ? spans : null;
     } finally {
       soa.delete();

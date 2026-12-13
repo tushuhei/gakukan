@@ -1,4 +1,4 @@
-// gakukan/node — Node.js 環境向けエントリポイント (ローカルキャッシュ付き Mecari WASM)
+// gakukan/node — Node.js entrypoint (Mecari WASM with local asset caching)
 
 import {
   NodeMecariClient,
@@ -10,7 +10,7 @@ import type { KanjiLevel, NormalizeResult } from './types.js';
 
 export { NodeMecariClient, getDefaultCacheDir, type NodeMecariClientOptions };
 
-/** Node.js 向けの KanjiNormalizer インスタンスを生成する */
+/** Creates a KanjiNormalizer configured for Node.js */
 export function createNodeNormalizer(
   opts: NodeMecariClientOptions = {},
 ): KanjiNormalizer {
@@ -21,7 +21,7 @@ export function createNodeNormalizer(
 
 let sharedNodeNormalizer: KanjiNormalizer | null = null;
 
-/** Node.js 向けの手軽な一括 API */
+/** Convenience one-shot API for Node.js */
 export async function normalize(
   text: string,
   grade: KanjiLevel,

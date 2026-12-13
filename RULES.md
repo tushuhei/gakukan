@@ -2,7 +2,7 @@
 
 ## Language Policy
 
-- Write all documentation, CLI help text, progress logs, error messages, and package metadata in **English** by default.
+- Write all documentation, source code comments, CLI help text, progress logs, error messages, and package metadata in **English** by default.
 - Japanese text is used only where required as example sentences, test fixtures, kanji tables/data, or explicitly localized files (such as `README.ja.md` and the Japanese demo UI).
 
 ## Bilingual README Synchronization
