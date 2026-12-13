@@ -31,7 +31,7 @@ export interface AnalyzedToken {
   readonly surface: string;
   readonly leadingWhitespace: string;
   readonly pronunciation: string;
-  /** Align readings per kanji character, or return null if alignment fails */
+  /** Align readings to surface spans (separating kanji runs from okurigana), or return null if alignment fails */
   align(): AlignedSpan[] | null;
 }
 

@@ -1,4 +1,3 @@
-import { JUKUJIKUN } from './data/jukujikun.js';
 import { isKanji, isKanjiAboveLevel, isValidKanjiLevel } from './kanji.js';
 import { MecariClient } from './mecari/client.js';
 import type {
@@ -72,13 +71,7 @@ export class KanjiNormalizer {
           return;
         }
 
-        if (JUKUJIKUN.has(surface)) {
-          convertedKanji += above.length;
-          push(pronunciation, true, surface);
-          return;
-        }
-
-        // Per-kanji reading alignment
+        // Align readings to spans (grouping contiguous kanji while separating okurigana)
         const spans = token.align();
         if (!spans) {
           // Fallback: convert the entire token to kana

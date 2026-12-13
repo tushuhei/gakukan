@@ -234,7 +234,7 @@ export abstract class MecariClientBase implements ReadingEngine {
         haEqWa: false,
         heEqE: false,
         woEqO: false,
-        fineGrained: true,
+        fineGrained: false,
         mergeTrivialSpans: false,
         isSemiotic: Boolean(tok.isSemiotic),
       },

@@ -8,7 +8,6 @@ export {
   LEVEL_KANJI_COUNTS,
   LEVELS,
 } from './data/kanji-tables.js';
-export { JUKUJIKUN } from './data/jukujikun.js';
 export {
   isKanji,
   isKanjiAboveLevel,

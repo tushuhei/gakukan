@@ -34,8 +34,7 @@ npx gakukan -g 2 "今日は学校の図書館で本を読みました。"
 │   ├── kanji.ts              # Kanji detection and grade/level lookup helpers
 │   ├── cli/                  # CLI argument parser, output formatter, and runner
 │   ├── data/
-│   │   ├── kanji-tables.ts   # Kyōiku, Jōyō, and Jinmeiyō kanji tables & level metadata
-│   │   └── jukujikun.ts      # Jukujikun exception list
+│   │   └── kanji-tables.ts   # Kyōiku, Jōyō, and Jinmeiyō kanji tables & level metadata
 │   └── mecari/
 │       ├── base.ts           # Shared Mecari WASM base class
 │       ├── client.ts         # Browser Mecari WASM client
@@ -158,17 +157,15 @@ const normalizer = createNodeNormalizer({
 
 ## How It Works
 
-1. Predicts furigana readings using `google/mecari`'s `mecari_readings` model.
-2. Aligns readings to individual kanji using `mecari_pron_aligner`.
-3. Checks each kanji against the level tables and replaces out-of-level kanji with hiragana.
-4. Converts listed jukujikun words (e.g., 今日, 明日, 大人) as a whole when any character exceeds the target level.
+1. Tokenizes text into short-unit words (SUWs) and predicts furigana readings using `google/mecari`'s `mecari_readings` model.
+2. Aligns readings to surface spans (grouping contiguous kanji within a token while separating okurigana) using `mecari_pron_aligner` (`fineGrained: false`).
+3. Checks each kanji against the level tables; if any kanji in a span exceeds the target level, replaces that entire span with hiragana. This naturally handles jukujikun and compound boundaries without a hand-maintained exception list.
 
 ## Known Limitations
 
 - Hyōgai kanji (e.g., 眩, outside both Jōyō and Jinmeiyō tables) are converted to hiragana at all levels.
 - Proper nouns follow the same grade/level rules.
-- Jukujikun words not present in the exception list may be split character-by-character.
-- Reading accuracy depends on the Mecari model (homographs and context-dependent readings).
+- Reading and tokenization accuracy depends on the Mecari model (homographs, context-dependent readings, and compound boundaries).
 - Jinmeiyō variants unified to the same Unicode code point (e.g., 渚, 猪, 琢, 祐, 禎) are counted once.
 
 ## License & Data Sources
