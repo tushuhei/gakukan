@@ -4,11 +4,26 @@
   "description": "Normalize Japanese text to only use kanji taught up to a specified school grade/level",
   "type": "module",
   "license": "Apache-2.0",
+  "author": "Shuhei Iitsuka",
+  "homepage": "https://tushuhei.github.io/gakukan/",
   "repository": {
     "type": "git",
     "url": "https://github.com/tushuhei/gakukan.git"
   },
+  "bugs": {
+    "url": "https://github.com/tushuhei/gakukan/issues"
+  },
+  "keywords": [
+    "japanese",
+    "kanji",
+    "furigana",
+    "education",
+    "mecari",
+    "normalization",
+    "grade"
+  ],
   "main": "./dist/index.js",
+  "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "bin": {
     "gakukan": "./dist/cli.js"
@@ -23,14 +38,19 @@
       "import": "./dist/node.js"
     }
   },
+  "sideEffects": false,
   "engines": {
     "node": ">=20"
   },
   "files": [
     "dist",
     "README.md",
+    "README.ja.md",
     "LICENSE"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "dev": "vite",
     "build": "npm run build:lib && npm run build:demo",
@@ -40,7 +60,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "clean": "rm -rf dist demo/dist"
+    "clean": "rm -rf dist demo/dist",
+    "prepublishOnly": "npm run build:lib && npm test"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
