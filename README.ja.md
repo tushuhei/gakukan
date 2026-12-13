@@ -7,6 +7,21 @@
 
 **デモサイト:** https://tushuhei.github.io/gakukan/
 
+**npm:** https://www.npmjs.com/package/gakukan
+
+## インストール
+
+```sh
+npm install gakukan
+```
+
+インストールせずに CLI を実行することもできます。
+
+```sh
+npx gakukan -g 2 "今日は学校の図書館で本を読みました。"
+# -> 今日は学校の図書かんで本を読みました。
+```
+
 ## 構成
 
 ```text
@@ -48,19 +63,18 @@
 ## CLI
 
 ```sh
-# ライブラリと CLI をビルド（または npm / npm link / npx gakukan で実行）
-npm run build:lib
-
 # 位置引数でテキストを指定
-./dist/cli.js -g 2 "今日は学校の図書館で本を読みました。"
+npx gakukan -g 2 "今日は学校の図書館で本を読みました。"
 # -> 今日は学校の図書かんで本を読みました。
 
 # 標準入力（パイプ）＋ ANSI ハイライト ＋ 統計表示
-echo "彼は凄い勢いで駆け抜けた。" | ./dist/cli.js -g 6 --highlight --stats
+echo "彼は凄い勢いで駆け抜けた。" | npx gakukan -g 6 --highlight --stats
 
 # ファイル入力 ＋ JSON 出力
-./dist/cli.js -g 7 -f article.txt --json
+npx gakukan -g 7 -f article.txt --json
 ```
+
+パッケージをインストールした場合（`npm install gakukan`）やソースからビルドした場合（`npm run build:lib`）は、`npx gakukan` の代わりに `gakukan` / `./dist/cli.js` でも同じコマンドが使えます。
 
 オプション:
 - `-g, --grade <1-8>`（必須）: 対象レベル（`1`–`6`: 小学校, `7`: 中学生, `8`: 高校生）
