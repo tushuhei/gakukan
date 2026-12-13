@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>gakukan（学漢） — 学年別漢字配当表デモ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #faf7ee; --ink: #1c1a15; --muted: #6f6a5c;
+    --accent: #0b6e4f; --accent-soft: #dcefe4; --rule: #d8d2c0;
+    --hl: #ffe9a8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --paper: #16150f; --ink: #ece7d8; --muted: #a39c88;
+      --accent: #3ecf8e; --accent-soft: #173528; --rule: #3a372b; --hl: #5c4a12; }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif;
+    line-height: 1.8;
+  }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 20px 64px; }
+  .mono { font-family: "Space Mono", monospace; }
+  h1 { font-size: 28px; margin: 0 0 4px; letter-spacing: .02em; }
+  h1 .mono { color: var(--accent); }
+  .sub { color: var(--muted); font-size: 14px; margin: 0 0 28px; }
+  label { display: block; font-size: 13px; font-weight: 700; margin: 20px 0 6px; }
+  label .mono { color: var(--accent); font-weight: 400; }
+  textarea {
+    width: 100%; min-height: 120px; padding: 14px; font-size: 17px; line-height: 1.9;
+    background: transparent; color: var(--ink);
+    border: 1.5px solid var(--ink); border-radius: 0; resize: vertical;
+    font-family: inherit;
+  }
+  textarea:focus { outline: none; box-shadow: 4px 4px 0 var(--accent); }
+  .grades { display: flex; border: 1.5px solid var(--ink); }
+  .grades button {
+    flex: 1; padding: 10px 0; font-size: 16px; background: transparent; color: var(--ink);
+    border: none; border-right: 1px solid var(--rule); cursor: pointer; font-family: inherit;
+    transition: background 160ms cubic-bezier(.22,1,.36,1), color 160ms;
+  }
+  .grades button:last-child { border-right: none; }
+  .grades button[aria-pressed="true"] { background: var(--accent); color: #fff; font-weight: 700; }
+  .grades button .mono { font-size: 12px; display: block; opacity: .75; }
+  #convert {
+    margin-top: 24px; width: 100%; padding: 14px; font-size: 18px; font-weight: 700;
+    background: var(--ink); color: var(--paper); border: none; cursor: pointer;
+    font-family: inherit; transition: transform 160ms cubic-bezier(.22,1,.36,1), background 160ms;
+  }
+  #convert:hover:not(:disabled) { background: var(--accent); color: #fff; }
+  #convert:active:not(:disabled) { transform: translateY(1px); }
+  #convert:disabled { opacity: .45; cursor: wait; }
+  #status { font-size: 13px; color: var(--muted); min-height: 1.6em; margin-top: 10px; }
+  #progress { height: 4px; background: var(--rule); margin-top: 6px; display: none; }
+  #progress > div { height: 100%; width: 0; background: var(--accent); transition: width 200ms; }
+  #output {
+    margin-top: 8px; padding: 18px; font-size: 19px; line-height: 2.0;
+    border: 1.5px solid var(--rule); background: var(--accent-soft); min-height: 96px;
+    white-space: pre-wrap; word-break: break-all;
+  }
+  #output .converted { background: var(--hl); padding: 0 1px; border-bottom: 2px solid var(--accent); }
+  #output .placeholder { color: var(--muted); font-size: 15px; }
+  #stats { font-size: 13px; color: var(--muted); margin-top: 8px; }
+  footer { margin-top: 40px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--rule); padding-top: 14px; }
+  footer a { color: var(--accent); }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>gakukan（学漢）<span class="mono">_</span></h1>
+  <p class="sub">指定した学年までに習った漢字だけの文章に変換します。学年外の漢字はひらがなに書き換えます。</p>
+
+  <label for="input">原文 <span class="mono">INPUT</span></label>
+  <textarea id="input">今日は学校の図書館で、植物の観察と実験の本を読みました。東京の天気は晴れで、明日は雨が降るでしょう。彼は新しい機械を使って、複雑な計算を正確に行った。</textarea>
+
+  <label>学年 <span class="mono">GRADE</span></label>
+  <div class="grades" id="grades" role="group" aria-label="学年"></div>
+
+  <button id="convert">変換する</button>
+  <div id="status" class="mono"></div>
+  <div id="progress"><div></div></div>
+
+  <label>変換結果 <span class="mono">OUTPUT</span></label>
+  <div id="output"><span class="placeholder">ここに結果が表示されます（変換された部分はハイライト）</span></div>
+  <div id="stats" class="mono"></div>
+
+  <footer>
+    読み推定: <a href="https://github.com/google/mecari">google/mecari</a> (Apache-2.0) WASM +
+    mecari_readings モデル + pron aligner（ブラウザ内で実行、初回のみ約19MBダウンロード）／
+    配当表: 文部科学省「学年別漢字配当表」1,026字。
+    コアロジックは <span class="mono">normalize.js</span>（<span class="mono">normalize(text, grade)</span>）として分離済み。
+  </footer>
+</main>
+
+<script type="module">
+import { KanjiNormalizer } from './normalize.js';
+
+const GRADE_COUNTS = [80, 160, 200, 202, 193, 191];
+let grade = 2;
+const gradesEl = document.getElementById('grades');
+for (let g = 1; g <= 6; g++) {
+  const b = document.createElement('button');
+  b.innerHTML = `${g}年<span class="mono">${GRADE_COUNTS.slice(0, g).reduce((a, c) => a + c, 0)}字</span>`;
+  b.setAttribute('aria-pressed', String(g === grade));
+  b.onclick = () => {
+    grade = g;
+    for (const el of gradesEl.children) el.setAttribute('aria-pressed', 'false');
+    b.setAttribute('aria-pressed', 'true');
+  };
+  gradesEl.appendChild(b);
+}
+
+const statusEl = document.getElementById('status');
+const progressEl = document.getElementById('progress');
+const barEl = progressEl.firstElementChild;
+const normalizer = new KanjiNormalizer({
+  onProgress(label, fraction) {
+    statusEl.textContent = label + (fraction != null ? ` ${Math.round(fraction * 100)}%` : '');
+    progressEl.style.display = fraction != null && fraction < 1 ? 'block' : 'none';
+    if (fraction != null) barEl.style.width = `${fraction * 100}%`;
+  },
+});
+
+const convertBtn = document.getElementById('convert');
+convertBtn.onclick = async () => {
+  convertBtn.disabled = true;
+  try {
+    const text = document.getElementById('input').value;
+    const result = await normalizer.normalize(text, grade);
+    const out = document.getElementById('output');
+    out.replaceChildren(...result.segments.map((s) => {
+      if (!s.converted) return document.createTextNode(s.text);
+      const span = document.createElement('span');
+      span.className = 'converted';
+      span.textContent = s.text;
+      if (s.original) span.title = s.original;
+      return span;
+    }));
+    document.getElementById('stats').textContent =
+      `${grade}年までに習う漢字で表記 / 変換した漢字 ${result.stats.convertedKanji}字 / 全漢字 ${result.stats.totalKanji}字`;
+    statusEl.textContent = '';
+  } catch (e) {
+    statusEl.textContent = 'エラー: ' + e.message;
+  } finally {
+    convertBtn.disabled = false;
+  }
+};
+</script>
+</body>
+</html>
