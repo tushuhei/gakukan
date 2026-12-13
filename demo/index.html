@@ -38,7 +38,7 @@
     <main>
       <section class="field-group" aria-labelledby="input-label">
         <label id="input-label" class="field-label" for="input">原文</label>
-        <p id="input-hint" class="field-hint">変換したい文章を入力または貼り付けてください。</p>
+        <p id="input-hint" class="field-hint">変換したい文章を入力または貼り付けると、自動で変換されます。</p>
         <textarea
           id="input"
           rows="4"
@@ -53,20 +53,20 @@
         <div class="grades" id="grades"></div>
       </fieldset>
 
-      <div class="action-row">
-        <button id="convert" class="primary-button" type="button">変換する</button>
-        <div class="progress-area">
-          <progress id="progress" max="100" value="0" hidden aria-label="読み込みの進行状況"></progress>
-          <p id="status" class="status-text" role="status" aria-live="polite"></p>
-        </div>
-      </div>
-
       <section class="field-group output-section" aria-labelledby="output-heading">
         <div class="output-header">
           <h2 id="output-heading" class="field-label">変換結果</h2>
           <button id="copy-output" class="copy-button" type="button" hidden>結果をコピー</button>
         </div>
-        <div id="output" class="output-box" aria-live="polite"><span class="placeholder">「変換する」を押すと、ここに結果が表示されます。ひらがなに変わった部分は色付きで示されます。</span></div>
+        <div id="output-box" class="output-box" aria-busy="true">
+          <div id="output-loading" class="output-loading">
+            <p id="loading-label" class="loading-label">モデルを読み込んでいます…</p>
+            <progress id="progress" max="100" value="0" aria-labelledby="loading-label"></progress>
+            <button id="retry-load" class="retry-button" type="button" hidden>再読み込み</button>
+          </div>
+          <div id="output" class="output-content" hidden></div>
+        </div>
+        <p id="error-status" class="status-text is-error" role="alert" hidden></p>
         <p id="stats" class="stats-text"></p>
       </section>
     </main>
