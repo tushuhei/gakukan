@@ -1,0 +1,221 @@
+:root {
+  --paper: #faf7ee;
+  --ink: #1c1a15;
+  --muted: #6f6a5c;
+  --accent: #0b6e4f;
+  --accent-soft: #dcefe4;
+  --rule: #d8d2c0;
+  --hl: #ffe9a8;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #16150f;
+    --ink: #ece7d8;
+    --muted: #a39c88;
+    --accent: #3ecf8e;
+    --accent-soft: #173528;
+    --rule: #3a372b;
+    --hl: #5c4a12;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  line-height: 1.8;
+}
+
+main {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 32px 20px 64px;
+}
+
+.mono {
+  font-family: "Space Mono", monospace;
+}
+
+h1 {
+  font-size: 28px;
+  margin: 0 0 4px;
+  letter-spacing: 0.02em;
+}
+
+h1 .mono {
+  color: var(--accent);
+}
+
+.sub {
+  color: var(--muted);
+  font-size: 14px;
+  margin: 0 0 28px;
+}
+
+label {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  margin: 20px 0 6px;
+}
+
+label .mono {
+  color: var(--accent);
+  font-weight: 400;
+}
+
+textarea {
+  width: 100%;
+  min-height: 120px;
+  padding: 14px;
+  font-size: 17px;
+  line-height: 1.9;
+  background: transparent;
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+  border-radius: 0;
+  resize: vertical;
+  font-family: inherit;
+}
+
+textarea:focus {
+  outline: none;
+  box-shadow: 4px 4px 0 var(--accent);
+}
+
+.grades {
+  display: flex;
+  flex-wrap: wrap;
+  border: 1.5px solid var(--ink);
+}
+
+.grades button {
+  flex: 1 1 22%;
+  padding: 10px 0;
+  font-size: 16px;
+  background: transparent;
+  color: var(--ink);
+  border: none;
+  border-right: 1px solid var(--rule);
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 160ms cubic-bezier(0.22, 1, 0.36, 1), color 160ms;
+}
+
+.grades button:last-child {
+  border-right: none;
+}
+
+.grades button[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  font-weight: 700;
+}
+
+.grades button .mono {
+  font-size: 12px;
+  display: block;
+  opacity: 0.75;
+}
+
+#convert {
+  margin-top: 24px;
+  width: 100%;
+  padding: 14px;
+  font-size: 18px;
+  font-weight: 700;
+  background: var(--ink);
+  color: var(--paper);
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), background 160ms;
+}
+
+#convert:hover:not(:disabled) {
+  background: var(--accent);
+  color: #fff;
+}
+
+#convert:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+#convert:disabled {
+  opacity: 0.45;
+  cursor: wait;
+}
+
+#status {
+  font-size: 13px;
+  color: var(--muted);
+  min-height: 1.6em;
+  margin-top: 10px;
+}
+
+#progress {
+  height: 4px;
+  background: var(--rule);
+  margin-top: 6px;
+  display: none;
+}
+
+#progress > div {
+  height: 100%;
+  width: 0;
+  background: var(--accent);
+  transition: width 200ms;
+}
+
+#output {
+  margin-top: 8px;
+  padding: 18px;
+  font-size: 19px;
+  line-height: 2;
+  border: 1.5px solid var(--rule);
+  background: var(--accent-soft);
+  min-height: 96px;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+#output .converted {
+  background: var(--hl);
+  padding: 0 1px;
+  border-bottom: 2px solid var(--accent);
+}
+
+#output .placeholder {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+#stats {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 8px;
+}
+
+footer {
+  margin-top: 40px;
+  font-size: 12px;
+  color: var(--muted);
+  border-top: 1px solid var(--rule);
+  padding-top: 14px;
+}
+
+footer a {
+  color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}

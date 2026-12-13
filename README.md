@@ -1,8 +1,30 @@
 # gakukan（学漢）
 
-指定した学年・学校段階までに習った漢字だけの文章へ正規化するデモ。
-将来のライブラリ化を見据え、コアロジックを `normalize.js` に分離。
+指定した学年・学校段階までに習った漢字だけの文章へ正規化する TypeScript ライブラリ & デモサイト。
 変換はブラウザ内 (クライアントサイド) のみで実行される。
+
+## 構成
+
+```text
+├── src/
+│   ├── index.ts              # パブリック API エントリポイント
+│   ├── types.ts              # 型定義 (KanjiLevel, NormalizeResult, ReadingEngine 等)
+│   ├── normalizer.ts         # KanjiNormalizer / normalize()
+│   ├── kanji.ts              # 漢字判定・配当学年/レベル参照
+│   ├── data/
+│   │   ├── kanji-tables.ts   # 学年別配当漢字・常用漢字・人名用漢字・レベル定義
+│   │   └── jukujikun.ts      # 熟字訓例外リスト
+│   └── mecari/
+│       ├── client.ts         # google/mecari WASM ローダー & 解析クライアント
+│       └── types.ts          # Mecari WASM バインディング型定義
+├── demo/                     # デモサイト (Vite + TypeScript, GitHub Pages 公開対象)
+│   ├── index.html
+│   ├── main.ts
+│   └── style.css
+├── test/                     # Vitest ユニットテスト
+└── .github/workflows/
+    └── pages.yml             # demo/ をビルドして GitHub Pages へデプロイ
+```
 
 ## レベル
 
@@ -17,23 +39,44 @@
 残す」と定義している。それ以外の漢字 (表外漢字) はどのレベルでも
 ひらがなになる。
 
-## 実行
+## 開発・ビルド
 
 ```sh
-cd ~/workspace/kanji-normalize-demo
-python3 -m http.server 8000
-# http://localhost:8000 を開く
+npm install
+
+# デモサイトの開発サーバーを起動 (demo/)
+npm run dev
+
+# 型チェック / テスト
+npm run typecheck
+npm test
+
+# ライブラリ (dist/) とデモ (demo/dist/) をビルド
+npm run build
+# 個別ビルド: npm run build:lib / npm run build:demo
+# ビルド済みデモのプレビュー: npm run preview
 ```
+
+### GitHub Pages
+
+`.github/workflows/pages.yml` が `main` への push ごとに `demo/` をビルドし、`demo/dist/` を GitHub Pages へデプロイする。
+リポジトリの **Settings → Pages → Build and deployment → Source** を **GitHub Actions** に切り替えることで、デモサイトが公開される。
 
 初回変換時に Mecari WASM (約3.9MB) + 読みモデル (約15MB) + アライナー (約0.6MB) を
 公式デモ (https://google.github.io/mecari/, CORS: *) からダウンロードする。
 自前ホスティングする場合は `new KanjiNormalizer({ assetsBaseUrl })` で差し替え可能
 (wrapper js/wasm と `models/` 配下2ファイルを置く)。
 
-## ライブラリAPI (normalize.js)
+## ライブラリ API
 
-```js
-import { normalize, KanjiNormalizer, kanjiGrade, kanjiLevel } from './normalize.js';
+```ts
+import {
+  normalize,
+  KanjiNormalizer,
+  kanjiGrade,
+  kanjiLevel,
+  type KanjiLevel,
+} from 'gakukan';
 
 const result = await normalize('今日は学校の図書館で本を読みました。', 2);
 // result.text     -> '今日は学校の図書かんで本を読みました。'
