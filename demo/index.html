@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>gakukan（学漢） — 学年別漢字ノーマライザー</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main>
+  <h1>gakukan（学漢）<span class="mono">_</span></h1>
+  <p class="sub">指定した学年・学校段階までに習った漢字だけの文章に変換します。それ以外の漢字はひらがなに書き換えます。</p>
+
+  <label for="input">原文 <span class="mono">INPUT</span></label>
+  <textarea id="input">今日は学校の図書館で、植物の観察と実験の本を読みました。東京の天気は晴れで、明日は雨が降るでしょう。彼は凄い勢いで駆け抜けた。彼女の笑顔が眩しく、凛とした姿が印象的だった。</textarea>
+
+  <label>学年 <span class="mono">GRADE</span></label>
+  <div class="grades" id="grades" role="group" aria-label="学年"></div>
+
+  <button id="convert" type="button">変換する</button>
+  <div id="status" class="mono"></div>
+  <div id="progress"><div></div></div>
+
+  <label>変換結果 <span class="mono">OUTPUT</span></label>
+  <div id="output"><span class="placeholder">ここに結果が表示されます（変換された部分はハイライト）</span></div>
+  <div id="stats" class="mono"></div>
+
+  <footer>
+    読み推定: <a href="https://github.com/google/mecari">google/mecari</a> (Apache-2.0) WASM +
+    mecari_readings モデル + pron aligner（ブラウザ内で実行、初回のみ約19MBダウンロード）／
+    漢字表: 文部科学省「学年別漢字配当表」1,026字／常用漢字2,136字（中学生）／人名用漢字（高校生）。
+    コアライブラリは <span class="mono">gakukan</span>（<span class="mono">normalize(text, grade)</span>）として TypeScript でモジュール化済み。
+  </footer>
+</main>
+
+<script type="module" src="./main.ts"></script>
+</body>
+</html>
