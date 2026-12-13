@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>gakukan（学漢） — 学年別漢字配当表デモ</title>
+<title>gakukan（学漢） — 学年別漢字ノーマライザー</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -36,9 +36,9 @@
     font-family: inherit;
   }
   textarea:focus { outline: none; box-shadow: 4px 4px 0 var(--accent); }
-  .grades { display: flex; border: 1.5px solid var(--ink); }
+  .grades { display: flex; flex-wrap: wrap; border: 1.5px solid var(--ink); }
   .grades button {
-    flex: 1; padding: 10px 0; font-size: 16px; background: transparent; color: var(--ink);
+    flex: 1 1 22%; padding: 10px 0; font-size: 16px; background: transparent; color: var(--ink);
     border: none; border-right: 1px solid var(--rule); cursor: pointer; font-family: inherit;
     transition: background 160ms cubic-bezier(.22,1,.36,1), color 160ms;
   }
@@ -72,10 +72,10 @@
 <body>
 <main>
   <h1>gakukan（学漢）<span class="mono">_</span></h1>
-  <p class="sub">指定した学年までに習った漢字だけの文章に変換します。学年外の漢字はひらがなに書き換えます。</p>
+  <p class="sub">指定した学年・学校段階までに習った漢字だけの文章に変換します。それ以外の漢字はひらがなに書き換えます。</p>
 
   <label for="input">原文 <span class="mono">INPUT</span></label>
-  <textarea id="input">今日は学校の図書館で、植物の観察と実験の本を読みました。東京の天気は晴れで、明日は雨が降るでしょう。彼は新しい機械を使って、複雑な計算を正確に行った。</textarea>
+  <textarea id="input">今日は学校の図書館で、植物の観察と実験の本を読みました。東京の天気は晴れで、明日は雨が降るでしょう。彼は凄い勢いで駆け抜けた。彼女の笑顔が眩しく、凛とした姿が印象的だった。</textarea>
 
   <label>学年 <span class="mono">GRADE</span></label>
   <div class="grades" id="grades" role="group" aria-label="学年"></div>
@@ -91,7 +91,7 @@
   <footer>
     読み推定: <a href="https://github.com/google/mecari">google/mecari</a> (Apache-2.0) WASM +
     mecari_readings モデル + pron aligner（ブラウザ内で実行、初回のみ約19MBダウンロード）／
-    配当表: 文部科学省「学年別漢字配当表」1,026字。
+    漢字表: 文部科学省「学年別漢字配当表」1,026字／常用漢字2,136字（中学生）／人名用漢字（高校生）。
     コアロジックは <span class="mono">normalize.js</span>（<span class="mono">normalize(text, grade)</span>）として分離済み。
   </footer>
 </main>
@@ -99,12 +99,17 @@
 <script type="module">
 import { KanjiNormalizer } from './normalize.js';
 
-const GRADE_COUNTS = [80, 160, 200, 202, 193, 191];
+const LEVELS = [
+  { grade: 1, label: '1年', count: 80 }, { grade: 2, label: '2年', count: 240 },
+  { grade: 3, label: '3年', count: 440 }, { grade: 4, label: '4年', count: 642 },
+  { grade: 5, label: '5年', count: 835 }, { grade: 6, label: '6年', count: 1026 },
+  { grade: 7, label: '中学生', count: 2136 }, { grade: 8, label: '高校生', count: 2943 },
+];
 let grade = 2;
 const gradesEl = document.getElementById('grades');
-for (let g = 1; g <= 6; g++) {
+for (const { grade: g, label, count } of LEVELS) {
   const b = document.createElement('button');
-  b.innerHTML = `${g}年<span class="mono">${GRADE_COUNTS.slice(0, g).reduce((a, c) => a + c, 0)}字</span>`;
+  b.innerHTML = `${label}<span class="mono">${count}字</span>`;
   b.setAttribute('aria-pressed', String(g === grade));
   b.onclick = () => {
     grade = g;
@@ -140,8 +145,9 @@ convertBtn.onclick = async () => {
       if (s.original) span.title = s.original;
       return span;
     }));
+    const levelLabel = LEVELS.find((l) => l.grade === grade).label;
     document.getElementById('stats').textContent =
-      `${grade}年までに習う漢字で表記 / 変換した漢字 ${result.stats.convertedKanji}字 / 全漢字 ${result.stats.totalKanji}字`;
+      `${levelLabel}までに習う漢字で表記 / 変換した漢字 ${result.stats.convertedKanji}字 / 全漢字 ${result.stats.totalKanji}字`;
     statusEl.textContent = '';
   } catch (e) {
     statusEl.textContent = 'エラー: ' + e.message;
