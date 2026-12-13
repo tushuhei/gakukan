@@ -1,109 +1,107 @@
-# gakukan（学漢）
+# gakukan (学漢)
 
-指定した学年・学校段階までに習った漢字だけの文章へ正規化する TypeScript ライブラリ / CLI / デモサイト。
-ブラウザおよび Node.js のクライアントサイドのみで実行される。
+English | [日本語](./README.ja.md)
 
-## 構成
+A TypeScript library, CLI, and web demo that normalizes Japanese text so it only uses kanji taught up to a specified school grade or level, converting all other kanji into hiragana.
+Everything runs client-side (browser or Node.js) with zero runtime dependencies.
+
+## Project Structure
 
 ```text
 ├── src/
-│   ├── index.ts              # ブラウザ・共通 パブリック API エントリポイント
-│   ├── node.ts               # Node.js 向けエントリポイント (gakukan/node)
-│   ├── cli.ts                # CLI エントリポイント (bin: gakukan)
-│   ├── types.ts              # 型定義 (KanjiLevel, NormalizeResult, ReadingEngine 等)
+│   ├── index.ts              # Public browser/shared API entrypoint
+│   ├── node.ts               # Node.js entrypoint (gakukan/node)
+│   ├── cli.ts                # CLI entrypoint (bin: gakukan)
+│   ├── types.ts              # TypeScript types (KanjiLevel, NormalizeResult, ReadingEngine, etc.)
 │   ├── normalizer.ts         # KanjiNormalizer / normalize()
-│   ├── kanji.ts              # 漢字判定・配当学年/レベル参照
-│   ├── cli/                  # CLI 引数パーサー・フォーマッター・実行ランナー
+│   ├── kanji.ts              # Kanji detection and grade/level lookup helpers
+│   ├── cli/                  # CLI argument parser, output formatter, and runner
 │   ├── data/
-│   │   ├── kanji-tables.ts   # 学年別配当漢字・常用漢字・人名用漢字・レベル定義
-│   │   └── jukujikun.ts      # 熟字訓例外リスト
+│   │   ├── kanji-tables.ts   # Kyōiku, Jōyō, and Jinmeiyō kanji tables & level metadata
+│   │   └── jukujikun.ts      # Jukujikun exception list
 │   └── mecari/
-│       ├── base.ts           # Mecari WASM 共通基底クラス
-│       ├── client.ts         # ブラウザ向け Mecari WASM クライアント
-│       ├── node-client.ts    # Node.js 向け Mecari WASM クライアント (ローカルキャッシュ付き)
-│       └── types.ts          # Mecari WASM バインディング型定義
-├── demo/                     # デモサイト (Vite + TypeScript, GitHub Pages 公開対象)
+│       ├── base.ts           # Shared Mecari WASM base class
+│       ├── client.ts         # Browser Mecari WASM client
+│       ├── node-client.ts    # Node.js Mecari WASM client with local asset caching
+│       └── types.ts          # Mecari WASM binding type declarations
+├── demo/                     # Web demo site (Vite + TypeScript, deployed to GitHub Pages)
 │   ├── index.html
 │   ├── main.ts
 │   └── style.css
-├── test/                     # Vitest ユニットテスト
+├── test/                     # Vitest unit tests
 └── .github/workflows/
-    └── pages.yml             # demo/ をビルドして GitHub Pages へデプロイ
+    └── pages.yml             # Builds demo/ and deploys to GitHub Pages
 ```
 
-## レベル
+## Levels
 
-| grade | 対象 | 残る漢字 | 累計 |
+| `grade` | Target level | Retained kanji | Cumulative count |
 |---|---|---|---|
-| 1–6 | 小学校1–6年 | 学年別漢字配当表 (その学年まで) | 80 / 240 / 440 / 642 / 835 / 1,026字 |
-| 7 | 中学生 | 常用漢字 全部 | 2,136字 |
-| 8 | 高校生 | 常用漢字 + 人名用漢字 | 2,943字 |
+| `1`–`6` | Elementary school grades 1–6 | Kyōiku kanji (学年別漢字配当表) up to that grade | 80 / 240 / 440 / 642 / 835 / 1,026 |
+| `7` | Junior high school | All Jōyō kanji (常用漢字) | 2,136 |
+| `8` | High school | Jōyō + Jinmeiyō kanji (人名用漢字) | 2,943 |
 
-中学校・高等学校には学年別の漢字配当が無いため、中学生レベルは
-「常用漢字が全部読める」、高校生レベルは「常用漢字に加えて人名用漢字まで
-残す」と定義している。それ以外の漢字 (表外漢字) はどのレベルでも
-ひらがなになる。
+Because Japan's national curriculum does not define per-grade kanji lists for junior high or high school, level `7` retains all Jōyō kanji and level `8` adds Jinmeiyō kanji. Any other kanji (Hyōgai kanji, 表外漢字) are converted to hiragana at every level.
 
 ## CLI
 
 ```sh
-# ビルド後に直接実行 (または npm link / npx gakukan)
+# Build the library & CLI (or install via npm / npm link / npx gakukan)
 npm run build:lib
 
-# テキスト引数で指定
+# Pass text as positional arguments
 ./dist/cli.js -g 2 "今日は学校の図書館で本を読みました。"
 # -> 今日は学校の図書かんで本を読みました。
 
-# 標準入力 (パイプ) + ハイライト + 統計表示
+# Pipe via stdin with ANSI highlighting and stats
 echo "彼は凄い勢いで駆け抜けた。" | ./dist/cli.js -g 6 --highlight --stats
 
-# ファイル入力 + JSON 出力
+# Read from a file and output full JSON result
 ./dist/cli.js -g 7 -f article.txt --json
 ```
 
-主なオプション:
-- `-g, --grade <1-8>` (必須): 対象レベル (1–6=小学校, 7=中学生, 8=高校生)
-- `-f, --file <path>`: 入力テキストファイルから読み込む
-- `--json`: `NormalizeResult` 全体を JSON で stdout へ出力
-- `--highlight`: 変換された箇所を ANSI カラーで強調表示
-- `--stats`: 変換統計を stderr に表示
-- `-q, --quiet`: ダウンロード・初期化の進捗表示 (stderr) を抑止
-- `--cache-dir <dir>`: WASM/モデルのキャッシュ先を指定 (環境変数 `GAKUKAN_CACHE_DIR` でも上書き可)
-- `--assets-url <url>`: Mecari アセットの配信元 URL を上書き
+Options:
+- `-g, --grade <1-8>` (required): target grade/level (`1`–`6`: Elementary, `7`: Junior high, `8`: High school)
+- `-f, --file <path>`: read input text from a UTF-8 file
+- `--json`: write the full `NormalizeResult` JSON to stdout
+- `--highlight`: highlight converted segments with ANSI styling
+- `--stats`: print conversion statistics to stderr
+- `-q, --quiet`: suppress download/initialization progress messages on stderr
+- `--cache-dir <dir>`: override the local WASM/model cache directory (also configurable via `GAKUKAN_CACHE_DIR`)
+- `--assets-url <url>`: override the Mecari asset base URL
+- `-h, --help`: show usage help
+- `-v, --version`: print version
 
-初回実行時に Mecari WASM + モデル (約19MB) を OS の標準キャッシュディレクトリ (`~/.cache/gakukan` 等) に自動保存し、2回目以降はオフラインで再利用する。
+On first run, the CLI downloads the Mecari WASM runtime and models (~19 MB total) into the OS cache directory (`~/.cache/gakukan`, `~/Library/Caches/gakukan`, or `%LOCALAPPDATA%\gakukan\cache`) and reuses them offline on subsequent runs.
 
-## 開発・ビルド
+## Development & Build
 
 ```sh
 npm install
 
-# デモサイトの開発サーバーを起動 (demo/)
+# Start the demo dev server (demo/)
 npm run dev
 
-# 型チェック / テスト
+# Typecheck and run unit tests
 npm run typecheck
 npm test
 
-# ライブラリ・CLI (dist/) とデモ (demo/dist/) をビルド
+# Build both the library/CLI (dist/) and demo site (demo/dist/)
 npm run build
-# 個別ビルド: npm run build:lib / npm run build:demo
-# ビルド済みデモのプレビュー: npm run preview
+# Individual builds: npm run build:lib / npm run build:demo
+# Preview built demo: npm run preview
 ```
 
 ### GitHub Pages
 
-`.github/workflows/pages.yml` が `main` への push ごとに `demo/` をビルドし、`demo/dist/` を GitHub Pages へデプロイする。
-リポジトリの **Settings → Pages → Build and deployment → Source** を **GitHub Actions** に切り替えることで、デモサイトが公開される。
+`.github/workflows/pages.yml` builds `demo/` and deploys `demo/dist/` to GitHub Pages on every push to `main`.
+Set **Settings → Pages → Build and deployment → Source** to **GitHub Actions** to publish the demo site.
 
-初回変換時に Mecari WASM (約3.9MB) + 読みモデル (約15MB) + アライナー (約0.6MB) を
-公式デモ (https://google.github.io/mecari/, CORS: *) からダウンロードする。
-自前ホスティングする場合は `new KanjiNormalizer({ assetsBaseUrl })` で差し替え可能
-(wrapper js/wasm と `models/` 配下2ファイルを置く)。
+On first conversion in the browser, the Mecari WASM (~3.9 MB), reading model (~15 MB), and alignment model (~0.6 MB) are fetched from the official demo host (`https://google.github.io/mecari/`, `CORS: *`). To self-host these assets, pass `assetsBaseUrl` to `new KanjiNormalizer({ assetsBaseUrl })` (hosting the wrapper JS/WASM and the two files under `models/`).
 
-## ライブラリ API
+## Library API
 
-### ブラウザ
+### Browser
 
 ```ts
 import {
@@ -116,17 +114,17 @@ import {
 
 const result = await normalize('今日は学校の図書館で本を読みました。', 2);
 // result.text     -> '今日は学校の図書かんで本を読みました。'
-// result.segments -> [{text, converted, original?}] (ハイライト用)
-// result.stats    -> {totalKanji, convertedKanji}
+// result.segments -> [{ text, converted, original? }] (for highlighting)
+// result.stats    -> { totalKanji, convertedKanji }
 
-// grade: 1-6=小学校の学年, 7=中学生 (常用漢字全部), 8=高校生 (常用+人名用)
+// grade: 1-6 = Elementary school, 7 = Junior high (Jōyō), 8 = High school (Jōyō + Jinmeiyō)
 await normalize('彼は凄い勢いで駆け抜けた。', 6);
-// -> 'かれはすごい勢いでかけぬけた。' (彼・凄・駆・抜は小学校配当外)
+// -> 'かれはすごい勢いでかけぬけた。' (彼, 凄, 駆, 抜 are outside Kyōiku kanji)
 await normalize('彼は凄い勢いで駆け抜けた。', 7);
-// -> そのまま (全部常用漢字)
+// -> unchanged (all Jōyō kanji)
 
-kanjiGrade('学'); // 1 (配当学年。配当外は null)
-kanjiLevel('彼'); // 7 (常用漢字), kanjiLevel('凛') -> 8 (人名用), 表外は null
+kanjiGrade('学'); // 1 (elementary grade, or null if outside grades 1-6)
+kanjiLevel('彼'); // 7 (Jōyō), kanjiLevel('凛') -> 8 (Jinmeiyō), null for Hyōgai
 ```
 
 ### Node.js (`gakukan/node`)
@@ -135,36 +133,32 @@ kanjiLevel('彼'); // 7 (常用漢字), kanjiLevel('凛') -> 8 (人名用), 表�
 import { createNodeNormalizer, normalize } from 'gakukan/node';
 
 const result = await normalize('今日は学校の図書館で本を読みました。', 2);
-// またはキャッシュ先・進捗コールバックを指定:
+
+// Or configure a custom cache directory / progress callback:
 const normalizer = createNodeNormalizer({
   cacheDir: './.mecari-cache',
 });
 ```
 
-## 仕組み
+## How It Works
 
-1. google/mecari の `mecari_readings` モデルで読みを推定 (ふりがな表記)
-2. `mecari_pron_aligner` で漢字1文字ごとの読みにアライン
-3. 漢字表 (下記) と照合し、レベル外の漢字だけをひらがなに置換
-4. 熟字訓 (今日・明日・大人など) は例外リストで語全体をかな化
+1. Predicts furigana readings using `google/mecari`'s `mecari_readings` model.
+2. Aligns readings to individual kanji using `mecari_pron_aligner`.
+3. Checks each kanji against the level tables and replaces out-of-level kanji with hiragana.
+4. Converts listed jukujikun words (e.g., 今日, 明日, 大人) as a whole when any character exceeds the target level.
 
-## 既知の制限
+## Known Limitations
 
-- 表外漢字 (眩など常用漢字にも人名用漢字にも無いもの) は高校生レベルでもかなになる
-- 固有名詞も同じ規則で変換される
-- 熟字訓リストにない語は漢字単位の読み分割になる場合がある
-- 読み推定はモデル依存 (同音異義・文脈依存の読みは Mecari の精度に準拠)
-- 人名用漢字のうち、字体の違いがUnicodeで同一コードポイントに統合されるもの
-  (渚・猪・琢・祐・禎など) は1字として数えている
+- Hyōgai kanji (e.g., 眩, outside both Jōyō and Jinmeiyō tables) are converted to hiragana at all levels.
+- Proper nouns follow the same grade/level rules.
+- Jukujikun words not present in the exception list may be split character-by-character.
+- Reading accuracy depends on the Mecari model (homographs and context-dependent readings).
+- Jinmeiyō variants unified to the same Unicode code point (e.g., 渚, 猪, 琢, 祐, 禎) are counted once.
 
-## ライセンス・出典
+## License & Data Sources
 
-- 本体: Apache-2.0 (LICENSE参照)
-- Mecari / モデル: Apache-2.0 (google/mecari)
-- 学年別漢字配当表: 文部科学省「小学校学習指導要領」別表 (平成29年告示, 1,026字)
-- 常用漢字: 常用漢字表 (平成22年内閣告示第2号, 2,136字)。
-  一覧は Wikipedia「常用漢字一覧」(文化庁の表に準拠) から転記し、
-  配当学年が配当表1,026字と完全一致することを確認
-- 人名用漢字: 戸籍法施行規則別表第三 (864字体)。
-  一覧は Wikipedia「人名用漢字一覧」(同規則に準拠) から転記し、
-  常用漢字と重ならない807字を高校生レベル用に追加
+- Project: Apache-2.0 (see [LICENSE](./LICENSE))
+- Mecari / models: Apache-2.0 ([google/mecari](https://github.com/google/mecari))
+- Kyōiku kanji (学年別漢字配当表): MEXT Elementary School Curriculum Guidelines (2017 notification, 1,026 kanji)
+- Jōyō kanji (常用漢字表): 2010 Cabinet Notification No. 2 (2,136 kanji), verified to match the 1,026 Kyōiku kanji grades
+- Jinmeiyō kanji (人名用漢字): Family Register Act Enforcement Regulations Appendix Table 3 (864 glyphs; 807 non-Jōyō characters added for level 8)

@@ -21,7 +21,7 @@ export class MecariClient extends MecariClientBase {
       throw new Error('loadMecariWasm is not available after loading wrapper script');
     }
 
-    this.onProgress('WASMを読み込み中', null);
+    this.onProgress('Loading WASM', null);
     const wasm = await loadWasm({
       locateFile: (path) => new URL(path, base).href,
     });
@@ -29,19 +29,19 @@ export class MecariClient extends MecariClientBase {
 
     const aligner = await this.fetchWithProgress(
       new URL('models/mecari_pron_aligner.bin', base).href,
-      'アライナー',
+      'aligner',
     );
     this.loadAlignerBytes(aligner);
 
     await this.loadReadingModelChunks((onChunk) =>
       this.fetchStreaming(
         new URL('models/mecari_readings.bin.xz', base).href,
-        '読みモデル (約15MB)',
+        'reading model (~15MB)',
         onChunk,
       ),
     );
 
-    this.onProgress('準備完了', 1);
+    this.onProgress('Ready', 1);
   }
 
   async #ensureWrapperScript(base: string): Promise<void> {

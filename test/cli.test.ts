@@ -138,11 +138,9 @@ describe('formatOutput & formatStats', () => {
   });
 
   it('formats stats with grade label', () => {
-    expect(formatStats(sample, 2)).toBe(
-      '2年までに習う漢字で表記 / 変換した漢字 1字 / 全漢字 3字',
-    );
+    expect(formatStats(sample, 2)).toBe('Grade 2 / converted 1 / 3 kanji');
     expect(formatStats(sample, 7)).toBe(
-      '中学生までに習う漢字で表記 / 変換した漢字 1字 / 全漢字 3字',
+      'Junior high (Joyo) / converted 1 / 3 kanji',
     );
   });
 });
@@ -185,7 +183,7 @@ describe('runCli', () => {
       }),
     ).toBe(0);
     expect(JSON.parse(fromFile.stdout).text).toBe('図書かん');
-    expect(fromFile.stderr).toContain('変換した漢字 1字 / 全漢字 3字');
+    expect(fromFile.stderr).toContain('Grade 2 / converted 1 / 3 kanji');
   });
 
   it('highlights converted segments when --highlight is passed', async () => {

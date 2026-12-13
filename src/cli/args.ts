@@ -67,7 +67,7 @@ export function parseCliArgs(argv: readonly string[]): CliCommand {
   const gradeNum = Number(gradeRaw);
   if (!isValidKanjiLevel(gradeNum)) {
     throw new CliUsageError(
-      `Invalid grade "${gradeRaw}". Specify an integer from 1 to 8 (1-6: 小学校, 7: 中学生, 8: 高校生).`,
+      `Invalid grade "${gradeRaw}". Specify an integer from 1 to 8 (1-6: Elementary, 7: Junior high / Joyo, 8: High school / Joyo + Jinmei).`,
     );
   }
 

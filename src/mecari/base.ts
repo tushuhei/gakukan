@@ -71,7 +71,7 @@ export abstract class MecariClientBase implements ReadingEngine {
           this.check(dec.feedChunkPtr(ptr, len), 'decompress'),
         ),
       );
-      this.onProgress('モデルを初期化中', 1);
+      this.onProgress('Initializing model', 1);
       this.check(
         this.requireEngine().loadModelFromDecompressor(MECARI_MODEL_NAME, dec),
         'model',
@@ -190,7 +190,7 @@ export abstract class MecariClientBase implements ReadingEngine {
       received += value.byteLength;
       onChunk(value);
       this.onProgress(
-        `${label}をダウンロード中`,
+        `Downloading ${label}`,
         total ? Math.min(1, received / total) : null,
       );
     }

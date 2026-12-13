@@ -66,29 +66,29 @@ export class NodeMecariClient extends MecariClientBase {
       ? this.assetsBaseUrl
       : `${this.assetsBaseUrl}/`;
 
-    // .cjs として保存することで、親パッケージの "type": "module" の影響を受けず require() できる
+    // Save as .cjs so require() works regardless of any parent "type": "module"
     const wrapperPath = await this.#ensureCachedAsset(
       new URL('mecari_wasm_wrapper.js', base).href,
       path.join(this.cacheDir, 'mecari_wasm_wrapper.cjs'),
-      'WASMラッパー',
+      'WASM wrapper',
     );
     await this.#ensureCachedAsset(
       new URL('mecari_wasm_wrapper.wasm', base).href,
       path.join(this.cacheDir, 'mecari_wasm_wrapper.wasm'),
-      'WASMバイナリ (約3.9MB)',
+      'WASM binary (~3.9MB)',
     );
     const alignerPath = await this.#ensureCachedAsset(
       new URL('models/mecari_pron_aligner.bin', base).href,
       path.join(this.cacheDir, 'models', 'mecari_pron_aligner.bin'),
-      'アライナー',
+      'aligner',
     );
     const modelPath = await this.#ensureCachedAsset(
       new URL('models/mecari_readings.bin.xz', base).href,
       path.join(this.cacheDir, 'models', 'mecari_readings.bin.xz'),
-      '読みモデル (約15MB)',
+      'reading model (~15MB)',
     );
 
-    this.onProgress('WASMを読み込み中', null);
+    this.onProgress('Loading WASM', null);
     const require = createRequire(import.meta.url);
     const loadWasm = require(path.resolve(wrapperPath)) as LoadMecariWasmFn;
     const wasm = await loadWasm({
@@ -96,11 +96,11 @@ export class NodeMecariClient extends MecariClientBase {
     });
     this.setWasmModule(wasm);
 
-    this.onProgress('アライナーを読み込み中', null);
+    this.onProgress('Loading aligner', null);
     const alignerBytes = new Uint8Array(await readFile(alignerPath));
     this.loadAlignerBytes(alignerBytes);
 
-    this.onProgress('読みモデルを展開中', null);
+    this.onProgress('Decompressing reading model', null);
     const modelBytes = new Uint8Array(await readFile(modelPath));
     const CHUNK_SIZE = 256 * 1024;
     await this.loadReadingModelChunks(async (onChunk) => {
@@ -109,7 +109,7 @@ export class NodeMecariClient extends MecariClientBase {
       }
     });
 
-    this.onProgress('準備完了', 1);
+    this.onProgress('Ready', 1);
   }
 
   async #ensureCachedAsset(
@@ -145,7 +145,7 @@ export class NodeMecariClient extends MecariClientBase {
             if (done) break;
             received += value.byteLength;
             onProgress(
-              `${label}をダウンロード中`,
+              `Downloading ${label}`,
               total ? Math.min(1, received / total) : null,
             );
             yield value;

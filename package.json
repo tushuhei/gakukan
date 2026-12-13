@@ -1,7 +1,7 @@
 {
   "name": "gakukan",
   "version": "0.1.0",
-  "description": "指定した学年・学校段階までに習った漢字だけの文章へ正規化するライブラリ",
+  "description": "Normalize Japanese text to only use kanji taught up to a specified school grade/level",
   "type": "module",
   "license": "Apache-2.0",
   "repository": {
