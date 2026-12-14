@@ -116,7 +116,15 @@
 
     <main>
       <section class="field-group" aria-labelledby="input-label">
-        <label id="input-label" class="field-label" for="input">原文</label>
+        <div class="input-header">
+          <label id="input-label" class="field-label" for="input">原文</label>
+          <div class="preset-group" role="group" aria-label="例文を試す">
+            <span class="preset-caption" aria-hidden="true">例文:</span>
+            <button type="button" class="preset-button" data-preset="newsletter">学級通信</button>
+            <button type="button" class="preset-button" data-preset="notice">おたより</button>
+            <button type="button" class="preset-button" data-preset="workshop">ワークショップ案内</button>
+          </div>
+        </div>
         <textarea
           id="input"
           rows="3"
@@ -142,8 +150,14 @@
           </div>
           <div id="output" class="output-content" hidden></div>
         </div>
-        <p id="error-status" class="status-text is-error" role="alert" hidden></p>
         <p id="stats" class="stats-text"></p>
+        <div class="share-bar" role="group" aria-label="この変換をシェア">
+          <button id="share-output" class="action-button" type="button">この変換をシェア</button>
+          <a id="share-x" class="action-button" href="https://x.com/intent/tweet" target="_blank" rel="noopener noreferrer"><span lang="en">X</span>でシェア</a>
+          <button id="copy-link" class="action-button" type="button">リンクをコピー</button>
+        </div>
+        <p id="action-status" class="status-text is-feedback" role="status" aria-live="polite" aria-atomic="true"></p>
+        <p id="error-status" class="status-text is-error" role="alert" hidden></p>
       </section>
 
       <div class="guide-sections">
