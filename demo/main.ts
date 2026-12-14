@@ -1,11 +1,7 @@
 import { KanjiNormalizer, LEVELS, type KanjiLevel } from '../src/index.js';
 import {
   DEFAULT_GRADE,
-  MAX_SHARE_TEXT_LENGTH,
   buildGradeOnlyUrl,
-  buildShareMessage,
-  buildShareUrl,
-  buildXShareIntentUrl,
   parseShareParams,
 } from './share.js';
 
@@ -71,9 +67,6 @@ const errorStatusEl = requireElement<HTMLParagraphElement>('error-status');
 const actionStatusEl = requireElement<HTMLParagraphElement>('action-status');
 const statsEl = requireElement<HTMLParagraphElement>('stats');
 const copyBtn = requireElement<HTMLButtonElement>('copy-output');
-const shareBtn = requireElement<HTMLButtonElement>('share-output');
-const shareXLink = requireElement<HTMLAnchorElement>('share-x');
-const copyLinkBtn = requireElement<HTMLButtonElement>('copy-link');
 
 const INPUT_DEBOUNCE_MS = 200;
 const STATUS_CLEAR_MS = 4000;
@@ -112,7 +105,7 @@ function setError(message: string): void {
   errorStatusEl.hidden = message.length === 0;
 }
 
-/** Announce polite status feedback for copy/share/preset actions. */
+/** Announce polite status feedback for copy and preset actions. */
 function announceStatus(message: string): void {
   window.clearTimeout(statusClearTimer);
   let nextMessage = message;
@@ -139,11 +132,6 @@ function syncGradeUrl(): void {
   }
 }
 
-function updateXShareLink(): void {
-  const share = buildShareUrl(window.location.href, selectedGrade, inputEl.value);
-  shareXLink.href = buildXShareIntentUrl(share.url, selectedGrade);
-}
-
 function setSelectedGrade(grade: KanjiLevel, updateUrl = true): void {
   selectedGrade = grade;
   for (const [btnGrade, btn] of gradeButtons) {
@@ -152,7 +140,6 @@ function setSelectedGrade(grade: KanjiLevel, updateUrl = true): void {
   if (updateUrl) {
     syncGradeUrl();
   }
-  updateXShareLink();
 }
 
 async function copyToClipboard(text: string): Promise<boolean> {
@@ -230,8 +217,6 @@ for (const { grade, label, count } of LEVELS) {
   gradesEl.appendChild(button);
 }
 
-updateXShareLink();
-
 const normalizer = new KanjiNormalizer({
   onProgress(label, fraction) {
     if (fraction == null) {
@@ -306,7 +291,6 @@ async function runNormalize(yieldFirst = false): Promise<void> {
 }
 
 function scheduleNormalize(): void {
-  updateXShareLink();
   if (!isModelReady) {
     return;
   }
@@ -378,65 +362,6 @@ copyBtn.addEventListener('click', async () => {
     }, 2000);
   } else {
     setError('クリップボードへのコピーに失敗しました。手動で選択してコピーしてください。');
-  }
-});
-
-async function copyShareUrl(): Promise<void> {
-  const share = buildShareUrl(window.location.href, selectedGrade, inputEl.value);
-  const ok = await copyToClipboard(share.url);
-  if (!ok) {
-    setError('共有リンクのコピーに失敗しました。ブラウザのアドレスバーからコピーしてください。');
-    return;
-  }
-  setError('');
-  if (share.truncated) {
-    announceStatus(
-      `文章が${MAX_SHARE_TEXT_LENGTH}文字を超えているため、学年のみを含む共有リンクをコピーしました。`,
-    );
-  } else {
-    announceStatus('共有リンクをコピーしました。');
-  }
-}
-
-copyLinkBtn.addEventListener('click', () => {
-  void copyShareUrl();
-});
-
-shareBtn.addEventListener('click', async () => {
-  const share = buildShareUrl(window.location.href, selectedGrade, inputEl.value);
-  if (typeof navigator.share === 'function') {
-    try {
-      await navigator.share({
-        title: document.title,
-        text: buildShareMessage(selectedGrade),
-        url: share.url,
-      });
-      setError('');
-      if (share.truncated) {
-        announceStatus(
-          `文章が${MAX_SHARE_TEXT_LENGTH}文字を超えているため、学年のみを含むリンクをシェアしました。`,
-        );
-      } else {
-        announceStatus('共有シートを開きました。');
-      }
-      return;
-    } catch (err: unknown) {
-      if (err instanceof DOMException && err.name === 'AbortError') {
-        return;
-      }
-      // Fall back to copying the share link if Web Share fails.
-    }
-  }
-  await copyShareUrl();
-});
-
-shareXLink.addEventListener('click', () => {
-  const share = buildShareUrl(window.location.href, selectedGrade, inputEl.value);
-  shareXLink.href = buildXShareIntentUrl(share.url, selectedGrade);
-  if (share.truncated) {
-    announceStatus(
-      `文章が${MAX_SHARE_TEXT_LENGTH}文字を超えているため、学年のみを含むリンクでXの投稿画面を開きます。`,
-    );
   }
 });
 
