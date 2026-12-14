@@ -830,6 +830,7 @@ textarea:focus {
 
   .examples-table tbody th,
   .examples-table tbody td {
+    width: auto;
     padding: 0;
     border-bottom: 0;
     white-space: normal;
