@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <defs>
+    <linearGradient id="bg-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#14745b"/>
+      <stop offset="100%" stop-color="#0d5341"/>
+    </linearGradient>
+    <filter id="card-shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="10" stdDeviation="16" flood-color="#062119" flood-opacity="0.22"/>
+    </filter>
+  </defs>
+
+  <!-- Brand green background -->
+  <rect width="1200" height="630" fill="url(#bg-grad)"/>
+
+  <!-- Subtle decorative grid dots -->
+  <circle cx="1110" cy="88" r="140" fill="#ffffff" fill-opacity="0.04"/>
+  <circle cx="96" cy="560" r="110" fill="#ffffff" fill-opacity="0.04"/>
+
+  <!-- Header: brand icon, wordmark, and badge -->
+  <g transform="translate(68, 52)">
+    <rect width="64" height="64" rx="16" fill="#ffffff"/>
+    <text x="32" y="46" text-anchor="middle" font-family="'BIZ UDPGothic', 'Noto Sans CJK JP', sans-serif" font-weight="700" font-size="38" fill="#14745b">学</text>
+
+    <text x="84" y="48" font-family="'Outfit', 'BIZ UDPGothic', sans-serif" font-weight="700" font-size="54" letter-spacing="-1" fill="#ffffff">gakukan</text>
+    <text x="294" y="47" font-family="'BIZ UDPGothic', 'Noto Sans CJK JP', sans-serif" font-weight="700" font-size="44" fill="#d8f8ee">（学漢）</text>
+
+    <rect x="780" y="10" width="284" height="44" rx="22" fill="#ffffff" fill-opacity="0.16" stroke="#ffffff" stroke-opacity="0.28" stroke-width="1.5"/>
+    <text x="922" y="39" text-anchor="middle" font-family="'BIZ UDPGothic', 'Noto Sans CJK JP', sans-serif" font-weight="700" font-size="21" fill="#ffffff">ブラウザ内で完結・無料</text>
+  </g>
+
+  <!-- Catchcopy -->
+  <text x="68" y="172" font-family="'BIZ UDPGothic', 'Noto Sans CJK JP', sans-serif" font-weight="700" font-size="34" fill="#ffffff">習った漢字だけの文章に変換する無料ツール</text>
+
+  <!-- Main Before/After Card -->
+  <g transform="translate(68, 210)" filter="url(#card-shadow)">
+    <rect width="1064" height="332" rx="22" fill="#ffffff"/>
+
+    <!-- Before row -->
+    <rect x="44" y="42" width="96" height="42" rx="10" fill="#edf2f6"/>
+    <text x="92" y="70" text-anchor="middle" font-family="'BIZ UDPGothic', 'Noto Sans CJK JP', sans-serif" font-weight="700" font-size="22" fill="#475467">原文</text>
+    <text x="166" y="77" font-family="'BIZ UDPGothic', 'Noto Sans CJK JP', sans-serif" font-weight="700" font-size="42" fill="#1d2939">今日は学校の図書館で本を読みました。</text>
+
+    <!-- Divider + Grade conversion indicator -->
+    <line x1="44" y1="166" x2="1020" y2="166" stroke="#d4dee6" stroke-width="2" stroke-dasharray="6 6"/>
+    <g transform="translate(362, 138)">
+      <rect width="340" height="56" rx="28" fill="#e4f4ee" stroke="#14745b" stroke-width="2.5"/>
+      <text x="170" y="36" text-anchor="middle" font-family="'BIZ UDPGothic', 'Noto Sans CJK JP', sans-serif" font-weight="700" font-size="24" fill="#0d4f3e">↓  小学2年生（240字）に変換</text>
+    </g>
+
+    <!-- After row -->
+    <rect x="44" y="232" width="96" height="42" rx="10" fill="#e4f4ee"/>
+    <text x="92" y="260" text-anchor="middle" font-family="'BIZ UDPGothic', 'Noto Sans CJK JP', sans-serif" font-weight="700" font-size="22" fill="#0d4f3e">変換後</text>
+
+    <!-- Highlight behind かん -->
+    <rect x="500" y="222" width="98" height="58" rx="8" fill="#fef08a"/>
+    <rect x="500" y="276" width="98" height="4" rx="2" fill="#b45309"/>
+
+    <text x="166" y="267" font-family="'BIZ UDPGothic', 'Noto Sans CJK JP', sans-serif" font-weight="700" font-size="42" fill="#1d2939">今日は学校の図書<tspan dx="6">かん</tspan><tspan dx="6">で本を読みました。</tspan></text>
+  </g>
+
+  <!-- Footer meta line -->
+  <text x="68" y="592" font-family="'BIZ UDPGothic', 'Noto Sans CJK JP', sans-serif" font-weight="700" font-size="21" fill="#d8f8ee">学年別漢字配当表（小1〜6年）・常用漢字・人名用漢字対応</text>
+  <text x="1132" y="592" text-anchor="end" font-family="'Outfit', sans-serif" font-weight="600" font-size="21" fill="#d8f8ee">tushuhei.github.io/gakukan</text>
+</svg>
