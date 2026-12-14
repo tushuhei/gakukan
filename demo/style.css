@@ -180,6 +180,8 @@ body {
 }
 
 .brand-main {
+  font-family: "M PLUS 1p", var(--font-body);
+  font-weight: 800;
   color: var(--accent);
 }
 

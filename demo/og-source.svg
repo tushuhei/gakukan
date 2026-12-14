@@ -19,9 +19,9 @@
   <!-- Header: brand icon, wordmark, and badge -->
   <g transform="translate(68, 52)">
     <rect width="64" height="64" rx="16" fill="#ffffff"/>
-    <text x="32" y="46" text-anchor="middle" font-family="'BIZ UDPGothic', 'Noto Sans CJK JP', sans-serif" font-weight="700" font-size="38" fill="#14745b">学</text>
+    <text x="32" y="46" text-anchor="middle" font-family="'M PLUS 1p', 'BIZ UDPGothic', 'Noto Sans CJK JP', sans-serif" font-weight="800" font-size="38" fill="#14745b">学</text>
 
-    <text x="84" y="49" font-family="'BIZ UDPGothic', 'Noto Sans CJK JP', sans-serif" font-weight="700" font-size="48" fill="#ffffff">学年の漢字</text>
+    <text x="84" y="49" font-family="'M PLUS 1p', 'BIZ UDPGothic', 'Noto Sans CJK JP', sans-serif" font-weight="800" font-size="48" fill="#ffffff">学年の漢字</text>
     <text x="342" y="47" font-family="'Outfit', 'BIZ UDPGothic', sans-serif" font-weight="600" font-size="34" fill="#d8f8ee">— gakukan</text>
 
     <rect x="780" y="10" width="284" height="44" rx="22" fill="#ffffff" fill-opacity="0.16" stroke="#ffffff" stroke-opacity="0.28" stroke-width="1.5"/>
