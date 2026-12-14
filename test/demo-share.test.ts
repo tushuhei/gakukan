@@ -29,10 +29,22 @@ describe('parseGradeParam', () => {
 });
 
 describe('parseShareParams', () => {
-  it('falls back to DEFAULT_GRADE when grade is missing or invalid', () => {
+  it('falls back to DEFAULT_GRADE when grade and stored preference are missing or invalid', () => {
     expect(parseShareParams('')).toEqual({ grade: DEFAULT_GRADE, text: null });
     expect(parseShareParams('?grade=99')).toEqual({ grade: DEFAULT_GRADE, text: null });
-    expect(parseShareParams('?grade=abc')).toEqual({ grade: DEFAULT_GRADE, text: null });
+    expect(parseShareParams('?grade=abc', DEFAULT_GRADE, 'invalid')).toEqual({
+      grade: DEFAULT_GRADE,
+      text: null,
+    });
+  });
+
+  it('uses stored grade preference when URL grade is absent or invalid', () => {
+    expect(parseShareParams('', DEFAULT_GRADE, '5')).toEqual({ grade: 5, text: null });
+    expect(parseShareParams('?grade=99', DEFAULT_GRADE, '4')).toEqual({ grade: 4, text: null });
+  });
+
+  it('prefers valid URL grade over stored grade preference', () => {
+    expect(parseShareParams('?grade=1', DEFAULT_GRADE, '6')).toEqual({ grade: 1, text: null });
   });
 
   it('restores valid grade and text including newlines and special characters', () => {

@@ -1,33 +1,46 @@
 import { KanjiNormalizer, LEVELS, type KanjiLevel } from '../src/index.js';
 import {
   DEFAULT_GRADE,
+  GRADE_STORAGE_KEY,
   buildGradeOnlyUrl,
   parseShareParams,
 } from './share.js';
 
 interface SamplePreset {
   readonly label: string;
-  readonly grade: KanjiLevel;
   readonly text: string;
 }
 
 const SAMPLE_PRESETS: Record<string, SamplePreset> = {
   newsletter: {
     label: '学級通信',
-    grade: 2,
     text: '保護者の皆さまへ。来週の火曜日は、学校の体育館で音楽発表会を行います。子どもたちは毎日一生懸命練習に取り組んでいます。温かいご声援をよろしくお願いします。',
   },
   notice: {
     label: 'おたより',
-    grade: 1,
     text: '明日は公園へ遠足に行きます。水筒とお弁当、ハンカチを忘れずに持ってきてください。雨が降った場合は、教室で楽しいゲームをします。',
   },
   workshop: {
     label: 'ワークショップ案内',
-    grade: 3,
     text: '夏休み工作ワークショップのお知らせ。身近な材料を使って、オリジナルの日時計を作ります。太陽の動きや影の長さを観察しながら、楽しく仕組みを学びましょう。',
   },
 };
+
+function loadStoredGrade(): string | null {
+  try {
+    return window.localStorage.getItem(GRADE_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function saveStoredGrade(grade: KanjiLevel): void {
+  try {
+    window.localStorage.setItem(GRADE_STORAGE_KEY, String(grade));
+  } catch {
+    // Ignore storage errors in restricted browsing modes.
+  }
+}
 
 function requireElement<T extends HTMLElement>(id: string): T {
   const el = document.getElementById(id);
@@ -71,7 +84,11 @@ const copyBtn = requireElement<HTMLButtonElement>('copy-output');
 const INPUT_DEBOUNCE_MS = 200;
 const STATUS_CLEAR_MS = 4000;
 
-const initialParams = parseShareParams(window.location.search, DEFAULT_GRADE);
+const initialParams = parseShareParams(
+  window.location.search,
+  DEFAULT_GRADE,
+  loadStoredGrade(),
+);
 let selectedGrade: KanjiLevel = initialParams.grade;
 if (initialParams.text !== null) {
   inputEl.value = initialParams.text;
@@ -134,6 +151,7 @@ function syncGradeUrl(): void {
 
 function setSelectedGrade(grade: KanjiLevel, updateUrl = true): void {
   selectedGrade = grade;
+  saveStoredGrade(grade);
   for (const [btnGrade, btn] of gradeButtons) {
     btn.setAttribute('aria-pressed', String(btnGrade === grade));
   }
@@ -376,10 +394,7 @@ for (const button of document.querySelectorAll<HTMLButtonElement>('[data-preset]
       return;
     }
     inputEl.value = preset.text;
-    setSelectedGrade(preset.grade, true);
-    const levelInfo = LEVELS.find((l) => l.grade === preset.grade);
-    const levelLabel = levelInfo ? levelInfo.label : String(preset.grade);
-    announceStatus(`「${preset.label}」の例文（${levelLabel}）を読み込みました。`);
+    announceStatus(`「${preset.label}」の例文を読み込みました。`);
 
     if (isModelReady) {
       window.clearTimeout(debounceTimer);
