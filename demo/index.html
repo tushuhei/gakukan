@@ -4,20 +4,99 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="指定した学年・学校段階までに習った漢字だけの文章に変換するツールです。それ以外の漢字はひらがなに書き換えます。">
-  <title>gakukan（学漢）| 学年別漢字ノーマライザー</title>
+  <meta name="theme-color" content="#14745b">
+  <meta name="description" content="学年を指定するだけで、学年別漢字配当表に基づき未習の漢字だけをひらがなに変換する無料ツール。学級通信・おたより・教材づくりに最適。処理はブラウザ内で完結し、入力した文章は外部送信やAI学習に利用されません。">
+  <title>学年の漢字 — gakukan | 習った漢字だけの文章に変換する無料ツール</title>
+  <link rel="canonical" href="https://tushuhei.github.io/gakukan/">
+  <meta property="og:title" content="学年の漢字 — gakukan | 習った漢字だけの文章に変換する無料ツール">
+  <meta property="og:description" content="学年を指定するだけで、未習の漢字だけをひらがなに変換。学級通信・おたより・教材づくりに。処理はブラウザ内で完結します。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://tushuhei.github.io/gakukan/">
+  <meta property="og:site_name" content="学年の漢字 — gakukan">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:image" content="https://tushuhei.github.io/gakukan/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="学年の漢字 — gakukan：習った漢字だけの文章に変換する無料ツール。「今日は学校の図書館で本を読みました。」を小学2年生向けに「今日は学校の図書かんで本を読みました。」へ変換する例">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="学年の漢字 — gakukan | 習った漢字だけの文章に変換する無料ツール">
+  <meta name="twitter:description" content="学年を指定するだけで、未習の漢字だけをひらがなに変換。学級通信・おたより・教材づくりに。処理はブラウザ内で完結します。">
+  <meta name="twitter:image" content="https://tushuhei.github.io/gakukan/og.png">
+  <meta name="twitter:image:alt" content="学年の漢字 — gakukan：習った漢字だけの文章に変換する無料ツール。「今日は学校の図書館で本を読みました。」を小学2年生向けに「今日は学校の図書かんで本を読みました。」へ変換する例">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2314745b'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='sans-serif' font-weight='700' font-size='18' fill='%23ffffff'%3E%E5%AD%A6%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Outfit:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=M+PLUS+1p:wght@800&family=Outfit:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./style.css">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "学年の漢字 — gakukan",
+      "alternateName": "gakukan",
+      "url": "https://tushuhei.github.io/gakukan/",
+      "applicationCategory": "EducationalApplication",
+      "operatingSystem": "Web",
+      "browserRequirements": "Requires JavaScript and WebAssembly",
+      "inLanguage": "ja",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "JPY"
+      },
+      "description": "学年を指定するだけで、学年別漢字配当表に基づき未習の漢字だけをひらがなに変換する無料ツール。学級通信・おたより・教材づくりに最適。処理はブラウザ内で完結し、入力した文章は外部送信やAI学習に利用されません。"
+    }
+  </script>
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "ルビ振り（ふりがな）ツールとの違いは何ですか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "ルビ振りツールは漢字を残したまま上に読みを付けますが、学年の漢字（gakukan）は指定した学年で未習の漢字だけをひらがなに書き換えます。習った漢字はそのまま残るため、学級通信やプリントで「今の学年で読める漢字だけを使う」表記を手軽に作れます。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "漢字の読みを間違えることはありますか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "はい、文脈によって読みが変わる同音異義語や固有名詞（人名・地名など）では、意図と異なる読みになる場合があります。読み推定には google/mecari を使用しており、熟字訓や複合語の境界も語単位で自然に処理しますが、配布物などに使う際は変換結果を一度ご確認いただくことをおすすめします。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "入力した文章は外部に送信されたり、AIの学習に使われたりしますか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "いいえ、入力した文章はどこにも送信されず、AIの学習などに利用されることもありません。読み推定モデル（初回のみ約19MB）をお使いのブラウザに読み込み、変換処理はすべて端末内で完結します。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "無料で使えますか？商用利用やアプリへの組み込みは可能ですか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "はい、無料でお使いいただけます。gakukan は Apache-2.0 ライセンスのオープンソースソフトウェアとして公開しており、商用利用や他のアプリ・ツールへの組み込みも可能です。npm パッケージや CLI、ソースコードは GitHub・npm から利用できます。"
+          }
+        }
+      ]
+    }
+  </script>
 </head>
 <body>
   <div class="page">
     <header class="site-header">
       <div class="header-top">
         <h1 class="brand-title">
-          <span class="brand-wordmark" lang="en">gakukan</span><span class="brand-reading">（学漢）</span>
+          <span class="brand-main">学年の漢字</span>
+          <span class="brand-sep" aria-hidden="true">—</span>
+          <span class="brand-wordmark" lang="en">gakukan</span>
         </h1>
         <nav class="external-links" aria-label="関連リンク">
           <a class="ext-link" href="https://github.com/tushuhei/gakukan" target="_blank" rel="noopener noreferrer">
@@ -39,7 +118,15 @@
 
     <main>
       <section class="field-group" aria-labelledby="input-label">
-        <label id="input-label" class="field-label" for="input">原文</label>
+        <div class="input-header">
+          <label id="input-label" class="field-label" for="input">原文</label>
+          <div class="preset-group" role="group" aria-label="例文を試す">
+            <span class="preset-caption" aria-hidden="true">例文:</span>
+            <button type="button" class="preset-button" data-preset="newsletter">学級通信</button>
+            <button type="button" class="preset-button" data-preset="notice">おたより</button>
+            <button type="button" class="preset-button" data-preset="workshop">ワークショップ案内</button>
+          </div>
+        </div>
         <textarea
           id="input"
           rows="3"
@@ -65,14 +152,135 @@
           </div>
           <div id="output" class="output-content" hidden></div>
         </div>
-        <p id="error-status" class="status-text is-error" role="alert" hidden></p>
         <p id="stats" class="stats-text"></p>
+        <p id="action-status" class="status-text is-feedback" role="status" aria-live="polite" aria-atomic="true"></p>
+        <p id="error-status" class="status-text is-error" role="alert" hidden></p>
+      </section>
+
+      <section class="guide-accordion" aria-labelledby="guide-heading">
+        <h2 id="guide-heading" class="guide-heading">このツールについて</h2>
+
+        <details class="guide-item">
+          <summary class="guide-summary">使い方</summary>
+          <div class="guide-panel">
+            <ol class="steps-list" role="list">
+              <li class="step-item">
+                <h3 class="step-title">文章を貼る</h3>
+                <p class="step-desc">学級通信やおたよりなど、変換したい日本語の文章を上の入力欄に貼り付けます。</p>
+              </li>
+              <li class="step-item">
+                <h3 class="step-title">学年を選ぶ</h3>
+                <p class="step-desc">小学1年〜6年・中学生・高校生から対象を選ぶと、未習の漢字だけが自動でひらがなに変わります。</p>
+              </li>
+              <li class="step-item">
+                <h3 class="step-title">コピーする</h3>
+                <p class="step-desc">色付きでハイライトされた変換箇所を確認し、「結果をコピー」ボタンからそのまま貼り付けて使えます。</p>
+              </li>
+            </ol>
+          </div>
+        </details>
+
+        <details class="guide-item">
+          <summary class="guide-summary">こんな場面で</summary>
+          <div class="guide-panel">
+            <ul class="scenes-list" role="list">
+              <li class="scene-item">
+                <h3 class="scene-title">学級通信・おたより</h3>
+                <p class="scene-desc">低学年向けの学級だよりや学年通信で、子ども自身が読める漢字だけを残した文章づくりに。</p>
+              </li>
+              <li class="scene-item">
+                <h3 class="scene-title">教材・プリント</h3>
+                <p class="scene-desc">小テストやワークシート、配布資料の漢字表記を学年別漢字配当表に合わせて整える作業に。</p>
+              </li>
+              <li class="scene-item">
+                <h3 class="scene-title">ワークショップ案内</h3>
+                <p class="scene-desc">子ども向けイベントや体験教室の案内文・手順書を、参加対象年齢に合わせてやさしく書き換えるときに。</p>
+              </li>
+              <li class="scene-item">
+                <h3 class="scene-title">家庭学習</h3>
+                <p class="scene-desc">音読用の読み物や手作り問題集を、お子さまの学年に合わせた漢字レベルへ調整したいときに。</p>
+              </li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="guide-item">
+          <summary class="guide-summary">学年ごとの変換例</summary>
+          <div class="guide-panel">
+            <p class="guide-lead">原文：「今日は学校の図書館で、植物の観察と実験の本を読みました。」</p>
+            <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="examples-caption">
+              <table class="examples-table">
+                <caption id="examples-caption" class="visually-hidden">学年ごとの変換例一覧</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">学年</th>
+                    <th scope="col">変換結果</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">1年（80字）</th>
+                    <td><mark class="converted">きょう</mark>は学校の<mark class="converted">としょ</mark><mark class="converted">かん</mark>で、<mark class="converted">しょくぶつ</mark>の<mark class="converted">かんさつ</mark>と<mark class="converted">じっけん</mark>の本を<mark class="converted">よ</mark>みました。</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">2年（240字）</th>
+                    <td>今日は学校の図書<mark class="converted">かん</mark>で、<mark class="converted">しょくぶつ</mark>の<mark class="converted">かんさつ</mark>と<mark class="converted">じっけん</mark>の本を読みました。</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">3年（440字）</th>
+                    <td>今日は学校の図書館で、植物の<mark class="converted">かんさつ</mark>と<mark class="converted">じっけん</mark>の本を読みました。</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">4年〜6年（642〜1,026字）</th>
+                    <td>今日は学校の図書館で、植物の観察と実験の本を読みました。（すべて既習のためそのまま残ります）</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="guide-note">小学生（1〜6年）のほか、<strong>中学生（常用漢字 2,136字）</strong>と<strong>高校生（常用漢字＋人名用漢字 2,943字）</strong>にも対応しています。たとえば「彼は凄い勢いで駆け抜けた。凛とした姿が印象的だった。」は、中学生では「凛」だけがひらがなになり、高校生ではすべて漢字のまま残ります。</p>
+          </div>
+        </details>
+
+        <details class="guide-item">
+          <summary class="guide-summary">仕組み・出典とプライバシー</summary>
+          <div class="guide-panel">
+            <ul class="facts-list">
+              <li><strong>学年別漢字配当表に基づく決定的な判定：</strong>文部科学省の「学年別漢字配当表」（1,026字）、中学生向けの常用漢字（2,136字）、高校生向けの人名用漢字（合計 2,943字）と照合して、習っていない漢字だけを変換します。</li>
+              <li><strong>漢字・語単位での部分変換：</strong>たとえば2年生向けでは「図書館」が「図書<mark class="converted">かん</mark>」のように、既習の漢字は残しつつ未習の部分だけをひらがなに書き換えます。</li>
+              <li><strong>読み推定エンジン：</strong>漢字の読みの推定には <a href="https://github.com/google/mecari" target="_blank" rel="noopener noreferrer" lang="en">google/mecari</a>（<span lang="en">Apache-2.0</span>）を使用しています。初回アクセス時のみ約19MBのモデルデータをブラウザへ読み込み、2回目以降はキャッシュを利用します。</li>
+              <li><strong>プライバシー：</strong>変換処理はすべてお使いのブラウザ内（<span lang="en">WebAssembly</span>）で完結します。入力した文章が外部サーバーへ送信されたり、AIの学習などに利用されたりすることはありません。</li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="guide-item">
+          <summary class="guide-summary">よくある質問</summary>
+          <div class="guide-panel">
+            <div class="faq-list">
+              <div class="faq-item">
+                <h3 class="faq-question">ルビ振り（ふりがな）ツールとの違いは何ですか？</h3>
+                <p class="faq-answer">ルビ振りツールは漢字を残したまま上に読みを付けますが、学年の漢字（<span lang="en">gakukan</span>）は指定した学年で未習の漢字だけをひらがなに書き換えます。習った漢字はそのまま残るため、学級通信やプリントで「今の学年で読める漢字だけを使う」表記を手軽に作れます。</p>
+              </div>
+              <div class="faq-item">
+                <h3 class="faq-question">漢字の読みを間違えることはありますか？</h3>
+                <p class="faq-answer">はい、文脈によって読みが変わる同音異義語や固有名詞（人名・地名など）では、意図と異なる読みになる場合があります。読み推定には <span lang="en">google/mecari</span> を使用しており、熟字訓や複合語の境界も語単位で自然に処理しますが、配布物などに使う際は変換結果を一度ご確認いただくことをおすすめします。</p>
+              </div>
+              <div class="faq-item">
+                <h3 class="faq-question">入力した文章は外部に送信されたり、AIの学習に使われたりしますか？</h3>
+                <p class="faq-answer">いいえ、入力した文章はどこにも送信されず、AIの学習などに利用されることもありません。読み推定モデル（初回のみ約19MB）をお使いのブラウザに読み込み、変換処理はすべて端末内で完結します。</p>
+              </div>
+              <div class="faq-item">
+                <h3 class="faq-question">無料で使えますか？商用利用やアプリへの組み込みは可能ですか？</h3>
+                <p class="faq-answer">はい、無料でお使いいただけます。<span lang="en">gakukan</span> は <span lang="en">Apache-2.0</span> ライセンスのオープンソースソフトウェアとして公開しており、商用利用や他のアプリ・ツールへの組み込みも可能です。<span lang="en">npm</span> パッケージや <span lang="en">CLI</span>、ソースコードは <a href="https://github.com/tushuhei/gakukan" target="_blank" rel="noopener noreferrer" lang="en">GitHub</a>・<a href="https://www.npmjs.com/package/gakukan" target="_blank" rel="noopener noreferrer" lang="en">npm</a> から利用できます。</p>
+              </div>
+            </div>
+          </div>
+        </details>
       </section>
     </main>
 
     <footer class="site-footer">
-      <p>漢字の読みの推定には <a href="https://github.com/google/mecari" target="_blank" rel="noopener noreferrer" lang="en">google/mecari</a>（Apache-2.0）を使用しています。処理はすべてお使いのブラウザ内で完結するため、入力した文章が外部に送信されることはありません（初回のみ約19MBのモデルデータを読み込みます）。</p>
-      <p>学年ごとの漢字の基準には、文部科学省の「学年別漢字配当表」（1,026字）、中学生向けの常用漢字（2,136字）、高校生向けの人名用漢字を用いています。</p>
+      <p>処理はすべてお使いのブラウザ内で完結します。入力した文章が外部に送信されたり、AIの学習などに利用されたりすることはありません。</p>
     </footer>
   </div>
 
